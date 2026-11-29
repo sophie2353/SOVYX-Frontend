@@ -42,10 +42,10 @@
       border: 1px solid var(--card-border, #262626); backdrop-filter: blur(12px); cursor: pointer;
     }
 
-    /* ZONA CENTRAL: SOLO LOGO S O REPLAY ANIMADO */
+    /* ZONA CENTRAL: LOGO S / REPLAY ANIMADO + SUBTÍTULOS */
     .center-stage {
       flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; gap: 22px; position: relative; padding: 10px 4px;
+      text-align: center; gap: 18px; position: relative; padding: 10px 4px;
     }
     .ambient-glow {
       position: absolute; width: 240px; height: 240px; border-radius: 50%;
@@ -140,6 +140,20 @@
       letter-spacing: 1.8px; text-transform: uppercase; font-weight: 700;
     }
 
+    /* SUBTÍTULOS EN VIVO (PREGUNTA DEL CLIENTE + RESPUESTA ESCRITA) */
+    .live-captions {
+      width: 100%; max-width: 350px; padding: 12px 14px; border-radius: 14px;
+      background: rgba(10, 8, 16, 0.72); border: 1px solid var(--card-border, rgba(192,132,252,0.28));
+      backdrop-filter: blur(14px); text-align: left;
+      display: flex; flex-direction: column; gap: 6px; z-index: 1;
+    }
+    .caption-user {
+      font-size: 0.74rem; color: var(--sub, #c4b5fd); font-weight: 600;
+    }
+    .caption-agent {
+      font-size: 0.86rem; color: var(--text, #fff); line-height: 1.42; min-height: 20px;
+    }
+
     /* TARJETAS GLASS + DOCK */
     .bottom-controls { display: flex; flex-direction: column; gap: 14px; z-index: 2; }
     .quick-replies { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -194,11 +208,11 @@
 <body>
   <main class="agent-screen">
     <header class="top-nav">
-      <span class="brand-pill"><span class="live-dot"></span> S#1 LIVE</span>
+      <span class="brand-pill"><span class="live-dot"></span> SODIE LIVE</span>
       <button type="button" id="btn-toggle-voice" class="icon-pill-btn">🔊 Voz: ON</button>
     </header>
 
-    <!-- CENTRO: SOLO LOGO S O REPLAY DE MÉTRICAS -->
+    <!-- CENTRO: LOGO S / REPLAY DE MÉTRICAS + SUBTÍTULOS EN VIVO -->
     <section class="center-stage">
       <div class="ambient-glow"></div>
 
@@ -224,6 +238,11 @@
       </div>
 
       <div id="agent-state" class="agent-state">Conectado • Toca el micrófono</div>
+
+      <div id="live-captions" class="live-captions hidden">
+        <div id="caption-user" class="caption-user"></div>
+        <div id="caption-agent" class="caption-agent"></div>
+      </div>
     </section>
 
     <section class="bottom-controls">
@@ -235,7 +254,7 @@
       </form>
 
       <div class="bottom-dock">
-        <button type="button" id="btn-back" class="dock-side-btn" title="Volver al panel">
+        <button type="button" id="btn-back" class="dock-side-btn" title="Volver al inicio">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/>
           </svg>
