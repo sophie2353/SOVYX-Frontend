@@ -109,7 +109,6 @@ button:disabled,
 /* ========================================================= */
 /* TOAST NOTIFICACIÓN FLOATING                               */
 /* ========================================================= */
-
 .toast-bubble {
   position: fixed;
   top: 20px;
@@ -154,7 +153,6 @@ button:disabled,
 /* ========================================================= */
 /* 1. SPLASH SCREEN (HUD LÍQUIDO FUTURISTA)                  */
 /* ========================================================= */
-
 .full-screen {
   position: fixed;
   top: 0; left: 0;
@@ -210,7 +208,7 @@ button:disabled,
   display: flex; 
   align-items: center; 
   justify-content: center;
-  filter: drop-shadow(0 4px 25px rgba(192, 132, 252, 0.9);
+  filter: drop-shadow(0 4px 25px rgba(192, 132, 252, 0.9)); /* <-- Faltaba este ) */
   letter-spacing: 4px;
 }
 
@@ -219,7 +217,7 @@ button:disabled,
   font-size: clamp(3.2rem, 9vw, 4.5rem) !important;
   color: var(--neon-fuchsia) !important;
   -webkit-text-fill-color: var(--neon-fuchsia) !important;
-  filter: drop-shadow(0 0 28px rgba(192, 132, 252, 0.9);
+  filter: drop-shadow(0 0 28px rgba(192, 132, 252, 0.9)); /* <-- Y este ) */
   margin-right: 2px;
 }
 
