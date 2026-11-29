@@ -5,117 +5,57 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Centro de Comando | SODIE v4</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="/css/moods.css">
   <style>
-    /* Layout abierto Bento Command Center para Admin V4 */
     .admin-shell {
       width: 100%;
       max-width: 1200px;
       margin: 0 auto;
-      padding: 20px 16px 48px 16px;
+      padding: 20px 46px 48px 16px; /* Espacio derecho para el switcher vertical */
       display: flex;
       flex-direction: column;
       gap: 20px;
     }
-
-    .admin-auth-wrap {
-      max-width: 420px;
-      width: 100%;
-      margin: 8vh auto;
-    }
-
+    .admin-auth-wrap { max-width: 420px; width: 100%; margin: 8vh auto; }
     .admin-topbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-      padding: 16px 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 14px; padding: 16px 20px;
     }
-
-    .admin-topbar-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
+    .admin-topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .btn-compact {
-      width: auto !important;
-      padding: 9px 14px !important;
-      font-size: 0.82rem !important;
-      border-radius: 10px !important;
+      width: auto !important; padding: 9px 14px !important;
+      font-size: 0.82rem !important; border-radius: 10px !important;
     }
-
     .admin-bento-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 20px;
-      width: 100%;
+      display: grid; grid-template-columns: 1fr; gap: 20px; width: 100%;
     }
-
     @media (min-width: 860px) {
-      .admin-bento-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .bento-span-2 {
-        grid-column: 1 / -1;
-      }
+      .admin-bento-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bento-span-2 { grid-column: 1 / -1; }
     }
-
-    /* Feed de Pagos NOWPayments */
     .payments-feed {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: 240px;
-      overflow-y: auto;
-      margin-top: 12px;
-      padding-right: 4px;
+      display: flex; flex-direction: column; gap: 10px;
+      max-height: 240px; overflow-y: auto; margin-top: 12px; padding-right: 4px;
     }
-
     .payment-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 14px;
-      background: rgba(0, 255, 204, 0.06);
-      border: 1px solid rgba(0, 255, 204, 0.35);
-      border-left: 3px solid var(--neon-mint);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 12px 14px; background: rgba(0, 255, 204, 0.06);
+      border: 1px solid rgba(0, 255, 204, 0.35); border-left: 3px solid var(--neon-mint);
       border-radius: 12px;
     }
-
     .payment-empty {
-      padding: 18px;
-      text-align: center;
-      color: var(--text-sub);
-      font-size: 0.86rem;
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px dashed rgba(255, 255, 255, 0.14);
+      padding: 18px; text-align: center; color: var(--text-sub); font-size: 0.86rem;
+      background: rgba(255, 255, 255, 0.02); border: 1px dashed rgba(255, 255, 255, 0.14);
       border-radius: 12px;
     }
-
     .timer-controls-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 14px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px;
     }
-
-    .video-dropzone {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(10, 4, 22, 0.65);
-      border: 1px dashed var(--neon-mint);
-      border-radius: 12px;
-      padding: 14px 16px;
-      cursor: pointer;
-      transition: all 0.25s ease;
-    }
-
-    .video-dropzone:hover {
-      background: rgba(0, 255, 204, 0.08);
+    .license-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.82rem;
     }
   </style>
 </head>
@@ -133,30 +73,30 @@
   </div>
 
   <main class="admin-shell">
-    <!-- ACCESO ADMINISTRATIVO -->
+    <!-- ACCESO ADMINISTRATIVO BIOMÉTRICO (SIN CONTRASEÑA) -->
     <section id="admin-auth-card" class="glass-card-dash admin-auth-wrap">
       <div style="text-align: center; margin-bottom: 16px;">
         <h1 class="logo-title" style="font-size: 2rem !important;">
           <span class="serif-s" style="font-size: 2.3rem !important;">S</span>ODIE
         </h1>
-        <span class="badge-client" style="display: inline-block; margin-top: 6px;">ADMIN v4</span>
+        <span class="badge-client" style="display: inline-block; margin-top: 6px;">ADMIN v4 • BIOMETRÍA</span>
       </div>
 
       <h2 class="section-title fuchsia-txt" style="justify-content: center;">Acceso Administrativo</h2>
-      <p class="step-desc text-center" style="margin-bottom: 16px;">Centro de comando central SODIE v4</p>
+      <p class="step-desc text-center" style="margin-bottom: 16px;">Valida tu huella o Face ID para entrar al centro de comando.</p>
 
-      <div style="margin-bottom: 14px;">
-        <label for="admin-pass-input" class="mint-txt" style="font-size: 0.82rem; display: block; margin-bottom: 6px;">Contraseña</label>
-        <input type="password" id="admin-pass-input" placeholder="••••••••" />
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <button type="button" id="btn-admin-bio-register" class="btn-pf-action btn-outline">
+          1. Registrar Biometría (Primera vez)
+        </button>
+        <button type="button" id="btn-admin-bio-login" class="btn-pf-action btn-pay-gradient">
+          2. Entrar con Biometría ➔
+        </button>
       </div>
-
-      <button type="button" id="btn-admin-login" class="btn-pf-action btn-pay-gradient">
-        Ingresar al Panel
-      </button>
       <div id="admin-auth-error" class="fuchsia-txt text-center hidden" style="margin-top: 10px; font-size: 0.85rem;"></div>
     </section>
 
-    <!-- PANEL DE CONTROL ADMIN (DISEÑO ABIERTO BENTO) -->
+    <!-- PANEL DE CONTROL ADMIN -->
     <div id="admin-dashboard-content" class="hidden" style="display: flex; flex-direction: column; gap: 20px;">
 
       <!-- 1. BARRA SUPERIOR DE COMANDO -->
@@ -169,23 +109,18 @@
         </div>
 
         <div class="admin-topbar-actions">
-          <button type="button" id="btn-view-main" class="btn-pf-action btn-compact">Ver Principal</button>
-          <button type="button" id="btn-view-client" class="btn-pf-action btn-compact btn-fuchsia-solid">Ver Cliente</button>
-          <button
-            type="button"
-            id="btn-enable-admin-push"
-            class="btn-pf-action btn-compact"
-            onclick="if(typeof activarNotificacionesPushAdmin === 'function') { activarNotificacionesPushAdmin(); }"
-          >
-            Push 4H
-          </button>
+          <button type="button" id="btn-view-main" onclick="window.location.href='/index.html'" class="btn-pf-action btn-compact">Principal</button>
+          <button type="button" onclick="window.location.href='/supervisor.html?admin=true'" class="btn-pf-action btn-compact btn-white">Supervisor ➔</button>
+          <button type="button" id="btn-view-client" onclick="window.location.href='/client.html?admin=true'" class="btn-pf-action btn-compact btn-fuchsia-solid">Cliente ➔</button>
+          <button type="button" onclick="window.location.href='/agente.html'" class="btn-pf-action btn-compact">Agente</button>
+          <button type="button" onclick="window.location.href='/calculadora.html'" class="btn-pf-action btn-compact">Calculadora</button>
           <button type="button" id="btn-admin-logout" class="btn-pf-action btn-compact btn-danger">Salir</button>
         </div>
       </header>
 
       <div class="admin-bento-grid">
 
-        <!-- MÓDULO NOTIFICACIONES DE PAGOS RECIBIDOS (ANCHO COMPLETO) -->
+        <!-- MÓDULO NOTIFICACIONES DE PAGOS RECIBIDOS -->
         <section class="glass-card-dash bento-span-2">
           <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;">
             <div style="display: flex; align-items: center; gap: 10px;">
@@ -201,6 +136,24 @@
           <div id="admin-payments-feed" class="payments-feed">
             <div class="payment-empty">Esperando confirmaciones de pago desde app.js / NOWPayments...</div>
           </div>
+        </section>
+
+        <!-- AGENTE DE SOPORTE Y NOTIFICACIONES PUSH (VAPID) -->
+        <section class="glass-card-dash bento-span-2">
+          <h3 class="section-title mint-txt">Notificaciones Push y Soporte Técnico</h3>
+          <p class="step-desc" style="margin-bottom: 12px;">Activa tus alertas Push en este dispositivo, prueba el banner en pantalla bloqueada o libera botones del Supervisor/Cliente.</p>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px;">
+            <button type="button" id="btn-adm-enable-push" class="btn-pf-action btn-outline">
+              1. Activar Notificaciones Push
+            </button>
+            <button type="button" id="btn-adm-test-push" class="btn-pf-action btn-outline">
+              2. Probar Push Real (5s)
+            </button>
+            <button type="button" id="btn-adm-resolve-error" class="btn-pf-action btn-white">
+              3. Resolver Error y Activar Botón
+            </button>
+          </div>
+          <p id="adm-support-status" style="font-size: 0.8rem; margin-top: 8px; min-height: 18px;"></p>
         </section>
 
         <!-- BLOQUE IZQUIERDO 1: TIMER 24H -->
@@ -257,36 +210,32 @@
           </div>
         </section>
 
-        <!-- BLOQUE DERECHO 2: VIDEO DEMO PRINCIPAL -->
+        <!-- BLOQUE DERECHO 2: CONTROL DE CUPOS Y LICENCIAS (PLAN 20% -> 100%) -->
         <section class="glass-card-dash" style="justify-content: space-between;">
           <div>
-            <h3 class="section-title">Video Demo Principal</h3>
-            <p class="step-desc" style="margin-bottom: 12px;">Actualiza el archivo <code>video.mp4</code> en el servidor.</p>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+              <h3 class="section-title fuchsia-txt" style="margin: 0;">Cupos y Licencias V4</h3>
+              <span id="admin-slots-badge" class="badge-client">2 Cupos Libres</span>
+            </div>
+            <p class="step-desc" style="margin-top: 4px;">Gestiona upgrades de Plan 20% (V5) a Plan 100%.</p>
           </div>
 
-          <div style="display: flex; flex-direction: column; gap: 12px;">
-            <input
-              type="file"
-              id="admin-video-input"
-              accept="video/*"
-              style="display: none;"
-              onchange="const label = document.getElementById('admin-video-filename'); if(label) label.textContent = this.files[0] ? '✅ ' + this.files[0].name : 'Seleccionar video demo...';"
-            />
-
-            <label for="admin-video-input" class="video-dropzone">
-              <div style="display: flex; align-items: center; gap: 10px; overflow: hidden;">
-                <span class="badge-client">↑ VIDEO</span>
-                <span id="admin-video-filename" class="text-sub" style="font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                  Seleccionar video demo...
-                </span>
-              </div>
-              <span class="mint-txt font-bold" style="font-size: 0.75rem; margin-left: 8px;">EXPLORAR</span>
-            </label>
-
-            <button type="button" id="btn-upload-demo-video" class="btn-pf-action btn-mint-solid">
-              Subir Video Demo
-            </button>
+          <div id="admin-licenses-list" style="display: flex; flex-direction: column; gap: 8px; margin: 12px 0;">
+            <div class="license-row">
+              <div><strong>CLIENT-#01</strong> <span class="text-sub">• Plan 100% ($50K)</span></div>
+              <span class="badge-client">ACTIVO ✓</span>
+            </div>
+            <div class="license-row">
+              <div><strong>CLIENT-#02</strong> <span class="text-sub">• Plan 20% (V5)</span></div>
+              <button type="button" class="btn-pf-action btn-white btn-compact btn-upgrade-client" data-client="CLIENT-#02" style="padding: 5px 10px !important; font-size: 0.74rem !important;">
+                Subir a 100%
+              </button>
+            </div>
           </div>
+
+          <button type="button" id="btn-sync-slots" class="btn-pf-action btn-outline">
+            ↻ Sincronizar Cupos con Principal
+          </button>
         </section>
 
       </div>
@@ -299,6 +248,9 @@
 
   <script src="/js/i18n.js"></script>
   <script src="/js/config.js"></script>
+  <script src="/js/biometria.js"></script>
+  <script src="/js/soporte-push.js"></script>
+  <script src="/js/moods.js"></script>
   <script src="/js/admin.js"></script>
 </body>
 </html>
