@@ -24,10 +24,41 @@
       });
     }
   </script>
+
+  <style>
+    /* Selector de Planes (100% vs 20% Pago V5) */
+    .plan-selector-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .plan-opt-btn {
+      padding: 12px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #c0b4d8;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .plan-opt-btn strong { font-size: 0.86rem; color: #fff; }
+    .plan-opt-btn small { font-size: 0.72rem; opacity: 0.85; }
+    .plan-opt-btn.active {
+      background: linear-gradient(135deg, rgba(0, 255, 204, 0.2), rgba(168, 85, 247, 0.2));
+      border-color: #00ffcc;
+      box-shadow: 0 0 18px rgba(0, 255, 204, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+    }
+    .plan-opt-btn.active small { color: #00ffcc; font-weight: 700; }
+  </style>
 </head>
 
 <body>
-  <!-- Modal Aviso Dispositivos Móviles (Oculto con .hidden para permitir Laptop en V4 sin romper app.js) -->
+  <!-- Modal Aviso Dispositivos Móviles -->
   <div id="mobile-notice-modal" class="modal-overlay hidden">
     <div class="modal-content glass-card-dash text-center">
       <h4 class="fuchsia-txt mb-small" style="font-size: 1.1rem; font-weight: bold;" data-i18n="mobile_notice_title">Optimización de Dispositivo</h4>
@@ -143,7 +174,7 @@
       </div>
     </header>
 
-    <!-- COLUMNA IZQUIERDA EN LAPTOP (Métricas + Calculadora ROI + 2 Videos) -->
+    <!-- COLUMNA IZQUIERDA (Métricas + Calculadora Interactiva + 2 Videos) -->
     <div class="bento-col-left">
       <!-- 1. MÉTRICAS EN TIEMPO REAL -->
       <section class="glass-card-dash metrics-section">
@@ -154,7 +185,6 @@
           </div>
         </div>
 
-        <!-- Definición de degradados SVG para las curvas -->
         <svg width="0" height="0" style="position: absolute;">
           <defs>
             <linearGradient id="mintGlowGrad" x1="0" y1="0" x2="0" y2="1">
@@ -246,39 +276,22 @@
         </div>
       </section>
 
-      <!-- 2. CALCULADORA DE ROI Y DIAGNÓSTICO IA3 -->
+      <!-- 2. CALCULADORA INTERACTIVA (CONECTADA A calculadora.html) -->
       <section id="ia3-calculator-analyzer" class="glass-card-dash metrics-analyzer-section">
-        <h3 class="section-title" style="margin-bottom: 4px;" data-i18n="title_ia3_analyzer">Calculadora de ROI y Diagnóstico IA3</h3>
-        <p class="step-desc" style="margin-bottom: 14px;" data-i18n="ia3_analyzer_desc">
-          Ingresa tu inversión publicitaria actual para calcular la fuga de capital mensual y proyectar la retención con SODIE v4.
+        <div class="chat-header" style="margin-bottom: 8px;">
+          <h3 class="section-title" style="margin-bottom: 0;" data-i18n="title_ia3_analyzer">Calculadora de Fuga y ROAS</h3>
+          <span class="badge-client">Voz + Texto</span>
+        </div>
+        <p class="step-desc" style="margin-bottom: 16px;" data-i18n="ia3_analyzer_desc">
+          Calcula en 30 segundos tu fuga mensual en pauta, agencias y tiempos muertos. Tus datos se sincronizan en vivo con el Agente de Cierre.
         </p>
 
-        <div class="calc-v4-layout">
-          <div class="form-row-2">
-            <div>
-              <label class="text-sub" style="font-size: 0.78rem; display: block; margin-bottom: 4px;" data-i18n="label_ia3_ad_spend">Inversión Diaria ($ USDC)</label>
-              <input type="number" id="ia3-ad-spend" placeholder="ej. 2500" />
-            </div>
-            <div>
-              <label class="text-sub" style="font-size: 0.78rem; display: block; margin-bottom: 4px;" data-i18n="label_ia3_roas">ROAS Mensual Actual</label>
-              <input type="number" step="0.1" id="ia3-roas" placeholder="ej. 1.5" />
-            </div>
-          </div>
-
-          <div class="calc-v4-cta-box">
-            <div class="calc-savings-preview">
-              <span class="text-sub" style="font-size: 0.76rem;">Ahorro estimado con SODIE v4:</span>
-              <strong id="ia3-inline-savings-preview" class="mint-txt" style="font-family: 'Orbitron', sans-serif; font-size: 1.25rem;">$70,500 <small style="font-family: 'Rajdhani', sans-serif; font-size: 0.85rem; color: #c0b4d8;">USD/mes retenidos</small></strong>
-            </div>
-
-            <button type="button" id="btn-ia3-analizar" class="btn-pf-action btn-pay-gradient" data-sodie-event="calculater_metrics" data-i18n="btn_analyze_ia3">
-              ANALIZAR CON IA3
-            </button>
-          </div>
-        </div>
+        <button type="button" onclick="window.location.href='/calculadora.html'" class="btn-pf-action btn-pay-gradient full-width" data-sodie-event="calculater_metrics">
+          ABRIR CALCULADORA INTERACTIVA
+        </button>
       </section>
 
-      <!-- 3. DEMOSTRACIONES EN VIVO (LOS 2 VIDEOS VERTICALES 9:16) -->
+      <!-- 3. DEMOSTRACIONES EN VIVO (2 VIDEOS 9:16) -->
       <section id="card-demo-video" class="glass-card-dash video-section">
         <div class="chat-header" style="margin-bottom: 10px;">
           <h3 class="section-title mint-txt" style="margin-bottom: 0;" data-i18n="title_live_demo">Demostraciones en Vivo</h3>
@@ -286,7 +299,6 @@
         </div>
 
         <div class="dual-video-grid">
-          <!-- Video 1: Subida de Data y Creación de Borrador -->
           <div class="video-card-item">
             <div class="video-item-head">
               <strong style="font-size: 0.9rem; color: #fff;">1. Inyección y Borrador (30-40s)</strong>
@@ -299,7 +311,6 @@
             </div>
           </div>
 
-          <!-- Video 2: Flujo Post-Pago con NOWPayments ($1-$2 Test) -->
           <div class="video-card-item">
             <div class="video-item-head">
               <strong style="font-size: 0.9rem; color: #fff;">2. Flujo Post-Pago NOWPayments</strong>
@@ -315,59 +326,57 @@
       </section>
     </div>
 
-    <!-- COLUMNA DERECHA EN LAPTOP (Chat IA + Checkout $50K con Temporizador) -->
+    <!-- COLUMNA DERECHA (Agente en Vivo + Checkout Plan Fundador 100% / 20% V5) -->
     <div class="bento-col-right">
-      <!-- 4. CHAT DE SOPORTE IA -->
+      <!-- 4. AGENTE EN VIVO (CONECTADO A agente.html) -->
       <section id="chat-section-anchor" class="glass-card-dash chat-section">
         <div class="chat-header" style="margin-bottom: 10px;">
-          <h3 class="section-title" style="margin-bottom: 0;" data-i18n="title_web_chat">Chat de Soporte IA</h3>
+          <h3 class="section-title" style="margin-bottom: 0;">Agente Técnico en Vivo</h3>
           <div class="cupos-badge">
             <span class="purple-neon-dot"></span>
             <span id="cupos-count-badge" class="cupos-text" data-i18n="badge_slots_available">solo 2 cupos disponibles</span>
           </div>
         </div>
-        
-        <div id="chat-body" class="chat-body">
-          <div class="incoming-simple">
-            <p id="chat-welcome-msg" data-i18n="chat_welcome_msg">
-              SODIE v4 está dirigido a empresas que escalan campañas de alto presupuesto. Solo 2 Cupos anuales disponibles ($50,000 USDC/año). Inyección automatizada con contrato firmado y activación inmediata post-confirmación. Selecciona una opción para consultar detalles técnicos:
-            </p>
-          </div>
-        </div>
 
-        <div id="quick-replies" class="chat-quick-options">
-          <button type="button" class="opt-btn" data-payload="como_funciona" data-i18n="opt_how_it_works">¿Cómo funciona?</button>
-          <button type="button" class="opt-btn" data-payload="metodos_pago" data-i18n="opt_payment_methods">Pasarela Cripto</button>
-          <button type="button" class="opt-btn" data-payload="acceder" data-i18n="opt_vs_agencies">SODIE v4 vs Agencias</button>
-          <button type="button" class="opt-btn" data-payload="ecommerce" data-i18n="opt_ecommerce">Escalado B2B / E-commerce</button>
-          <button type="button" class="opt-btn" data-payload="cupo_11" data-i18n="opt_slot_11">¿Qué ocurre al agotar los 2 cupos?</button>
-          <button type="button" class="opt-btn" data-payload="comparacion" data-i18n="opt_reserve_slot">Reservar Slot</button>
-        </div>
+        <p class="step-desc" style="margin-bottom: 16px;">
+          Resuelve dudas sobre infraestructura, contratos, seguridad y métricas por voz o texto en tiempo real con el Agente S#1.
+        </p>
 
-        <div class="chat-input-bar">
-          <input id="chat-input" type="text" placeholder="Escribe un mensaje..." data-i18n-placeholder="placeholder_chat_input" />
-          <button type="button" id="chat-send" class="chat-send-btn" data-sodie-event="enviar-chat">➤</button>
-        </div>
+        <button type="button" onclick="window.location.href='/agente.html'" class="btn-pf-action btn-pay-gradient full-width" data-sodie-event="enviar-chat">
+          HABLAR CON AGENTE EN VIVO
+        </button>
       </section>
 
-      <!-- 5. CHECKOUT $50.000 USDC + TEMPORIZADOR INTEGRADO -->
+      <!-- 5. CHECKOUT PLAN FUNDADOR 100% vs 20% (PAGO V5) -->
       <section id="pf-card" class="glass-card-dash pf-section">
         <div id="pf-active-payment-flow">
           <div id="pf-intro-card" class="text-center">
             <h3 id="pf-main-title" class="section-title mint-txt" style="justify-content: center; margin-bottom: 6px;" data-i18n="title_slot_reservation">
               Reserva de Slot e Inyección Automatizada
             </h3>
-            <p class="step-desc" style="margin-bottom: 16px;">
-              Licencia anual de infraestructura SODIE v4 con despliegue directo e inyección automatizada de audiencias.
+            <p class="step-desc" style="margin-bottom: 14px;">
+              Elige tu modalidad de entrada corporativa.
             </p>
+
+            <!-- SELECTOR DE 2 PLANES -->
+            <div class="plan-selector-grid">
+              <button type="button" class="plan-opt-btn active" data-plan="100">
+                <strong>Plan Fundador 100%</strong>
+                <small>$50,000 USDC • Anual</small>
+              </button>
+              <button type="button" class="plan-opt-btn" data-plan="20">
+                <strong>Plan Fundador 20%</strong>
+                <small>$20,000 USDC • Pago V5</small>
+              </button>
+            </div>
 
             <div class="checkout-v4-price-box">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                <span class="mint-txt font-bold" style="font-size: 0.95rem;">Pago Único Anual SODIE v4</span>
+                <span id="plan-selected-label" class="mint-txt font-bold" style="font-size: 0.95rem;">Plan Fundador 100% • SODIE v4</span>
                 <span class="badge-client" data-i18n="badge_10_slots">2 Cupos</span>
               </div>
 
-              <div style="font-family: 'Orbitron', sans-serif; font-size: clamp(1.7rem, 4vw, 2.2rem); font-weight: 900; color: #fff; margin: 6px 0;">
+              <div id="plan-selected-price" style="font-family: 'Orbitron', sans-serif; font-size: clamp(1.7rem, 4vw, 2.2rem); font-weight: 900; color: #fff; margin: 6px 0;">
                 $50.000 <small style="font-size: 0.95rem; color: var(--neon-mint); font-weight: 700;">USDC / año</small>
               </div>
 
@@ -375,7 +384,6 @@
                 <span class="fuchsia-txt font-bold" style="font-size: 0.85rem;">Red: Polygon / Ethereum / TRC20 (NOWPayments)</span>
               </div>
 
-              <!-- Temporizador integrado en la tarjeta de cierre como en el mockup -->
               <div class="timer-section" style="padding: 12px; background: rgba(4, 1, 10, 0.55); border: 1px solid rgba(0, 255, 204, 0.25); border-radius: 12px; margin-bottom: 16px;">
                 <span class="timer-label" id="timer-status-title" style="display: block; font-size: 0.72rem;" data-i18n="timer_title">TIEMPO PARA CIERRE DE VENTANA V4</span>
                 <div id="timer-main-display" class="timer-digits">720:00:00</div>
@@ -383,19 +391,19 @@
               </div>
 
               <button type="button" id="btn-procesar-pago-pasarela" class="btn-pf-action btn-pay-gradient full-width" data-sodie-event="desplegar_iframe" data-i18n="btn_pay_main">
-                PAGAR CUPO V4
+                PAGAR PLAN FUNDADOR 100%
               </button>
             </div>
           </div>
 
-          <!-- Iframe NOWPayments (Se despliega al dar clic en PAGAR) -->
+          <!-- Iframe NOWPayments (Cambia dinámicamente entre 100% y 20% V5) -->
           <div id="pf-step-iframe" class="iframe-payment-box hidden" style="margin-top: 16px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-              <h4 class="mint-txt" style="font-size: 0.9rem;" data-i18n="title_secure_gateway">Pasarela Cripto Non-Custodial (Liquidación Instantánea)</h4>
+              <h4 id="iframe-plan-title" class="mint-txt" style="font-size: 0.9rem;" data-i18n="title_secure_gateway">Pasarela Cripto Non-Custodial (100%)</h4>
               <span class="badge-client">SSL 256-bit</span>
             </div>
             <div class="iframe-container">
-              <iframe src="https://nowpayments.io/embeds/payment-widget?iid=4928691633" width="100%" height="680" frameborder="0" scrolling="no" style="width: 100%; max-width: 100%; border: none; overflow-y: hidden; border-radius: 12px;">
+              <iframe id="nowpayments-iframe" src="https://nowpayments.io/embeds/payment-widget?iid=4928691633" width="100%" height="680" frameborder="0" scrolling="no" style="width: 100%; max-width: 100%; border: none; overflow-y: hidden; border-radius: 12px;">
                 No se puede cargar el widget
               </iframe>
             </div>
@@ -438,56 +446,53 @@
   <footer class="dash-footer text-center full-width-card" style="margin-top: 12px; opacity: 0.7; font-size: 0.8rem;">
     <p data-i18n="footer_rights">© SODIE v4. 2026. TODOS LOS DERECHOS RESERVADOS</p>
   </footer>
-
-  <!-- MODAL EJECUTIVO IA3 CENTRADO (FUERA DE MAIN) -->
-  <div id="ia3-modal-result" class="ia3-float-card hidden">
-    <!-- Barra/Flecha futurista de progreso al abrir -->
-    <div id="ia3-arrow-loader" class="ia3-arrow-progress">
-      <span class="ia3-arrow-icon">↓</span>
-      <div class="ia3-arrow-track">
-        <div id="ia3-arrow-fill" class="ia3-arrow-fill"></div>
-      </div>
-      <span class="mint-txt" style="font-size: 0.72rem; font-family: 'Orbitron', sans-serif;">IA3</span>
-    </div>
-
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-      <h4 class="fuchsia-txt" style="font-size: 1.15rem; margin: 0;" data-i18n="ia3_diag_title">Diagnóstico Ejecutivo IA3</h4>
-      <button type="button" id="btn-close-ia3-modal" class="ia3-close-btn">✕</button>
-    </div>
-    
-    <div style="margin-bottom: 12px;">
-      <strong class="mint-txt" style="font-size: 0.85rem;" data-i18n="ia3_current_metrics">Métricas Actuales:</strong>
-      <p id="ia3-val-user" class="ia3-val-text"></p>
-    </div>
-
-    <div style="margin-bottom: 12px;">
-      <strong class="fuchsia-txt" style="font-size: 0.85rem;" data-i18n="ia3_detected_problems">Fugas de Capital Detectadas:</strong>
-      <p id="ia3-val-problems" class="ia3-val-text"></p>
-    </div>
-
-    <div style="margin-bottom: 12px;">
-      <strong class="mint-txt" style="font-size: 0.85rem;" data-i18n="ia3_sodie_solution">Proyección de Escalado con SODIE v4:</strong>
-      <div id="ia3-val-solution" class="ia3-val-text"></div>
-    </div>
-
-    <div style="margin-bottom: 16px;">
-      <strong class="mint-txt" style="font-size: 0.85rem;" data-i18n="ia3_estimated_savings">Capital Mensual Retenido:</strong>
-      <p id="ia3-val-savings" class="ia3-val-text font-bold" style="font-size: 1.2rem; color: var(--neon-mint);"></p>
-    </div>
-
-    <div class="form-row-2">
-      <button type="button" id="btn-scroll-chat-ia3" data-sodie-event="scroll-chat" class="btn-pf-action" data-i18n="btn_go_to_chat">
-        Ir a Chat IA
-      </button>
-      <button type="button" id="btn-scroll-pago-ia3" data-sodie-event="scroll-pago" class="btn-pf-action btn-pay-gradient" data-i18n="btn_go_to_payment">
-        Reservar Cupo
-      </button>
-    </div>
-  </div>
      
   <script src="/js/i18n.js"></script>
   <script src="/js/config.js"></script>
   <script src="/js/app.js"></script>
-  <script src="/js/sw.js"></script>
+
+  <!-- Lógica ligera para alternar Plan Fundador 100% vs 20% (Pago V5) -->
+  <script>
+    (() => {
+      const PLANS = {
+        '100': {
+          label: 'Plan Fundador 100% • SODIE v4',
+          priceHtml: '$50.000 <small style="font-size: 0.95rem; color: var(--neon-mint); font-weight: 700;">USDC / año</small>',
+          btnText: 'PAGAR PLAN FUNDADOR 100%',
+          iframeTitle: 'Pasarela Cripto Non-Custodial (100%)',
+          iframeSrc: 'https://nowpayments.io/embeds/payment-widget?iid=4928691633'
+        },
+        '20': {
+          label: 'Plan Fundador 20% • Pago V5',
+          priceHtml: '$10.000 <small style="font-size: 0.95rem; color: var(--neon-mint); font-weight: 700;">USDC (Reserva 20%)</small>',
+          btnText: 'PAGAR PLAN FUNDADOR 20% (V5)',
+          iframeTitle: 'Pasarela Cripto Non-Custodial (20% • Pago V5)',
+          // 👇 PEGA AQUÍ EL LINK DEL WIDGET DE NOWPAYMENTS PARA EL 20% (PAGO V5)
+          iframeSrc: 'https://nowpayments.io/embeds/payment-widget?iid=TU_IID_V5_20_PORCIENTO'
+        }
+      };
+
+      const btns = document.querySelectorAll('.plan-opt-btn');
+      const labelEl = document.getElementById('plan-selected-label');
+      const priceEl = document.getElementById('plan-selected-price');
+      const payBtn = document.getElementById('btn-procesar-pago-pasarela');
+      const iframeTitle = document.getElementById('iframe-plan-title');
+      const iframeEl = document.getElementById('nowpayments-iframe');
+
+      btns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          btns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const p = PLANS[btn.dataset.plan];
+          if (!p) return;
+          labelEl.textContent = p.label;
+          priceEl.innerHTML = p.priceHtml;
+          payBtn.textContent = p.btnText;
+          iframeTitle.textContent = p.iframeTitle;
+          iframeEl.src = p.iframeSrc;
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
