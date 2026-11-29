@@ -5,8 +5,8 @@
   --bg-dark: #040109;
   --neon-mint: #00ffcc;
   --neon-mint-soft: rgba(0, 255, 204, 0.18);
-  --neon-fuchsia: #ff007a;
-  --neon-purple: #d230ff;
+  --neon-fuchsia: #c084fc; /* Reemplazado de rosado a púrpura neón */
+  --neon-purple: #a855f7;
   --deep-purple-glow: rgba(112, 18, 204, 0.28);
   --text-main: #ffffff;
   --text-sub: #c0b4d8;
@@ -210,7 +210,7 @@ button:disabled,
   display: flex; 
   align-items: center; 
   justify-content: center;
-  filter: drop-shadow(0 4px 25px rgba(255, 255, 255, 0.35));
+  filter: drop-shadow(0 4px 25px rgba(192, 132, 252, 0.9);
   letter-spacing: 4px;
 }
 
@@ -219,7 +219,7 @@ button:disabled,
   font-size: clamp(3.2rem, 9vw, 4.5rem) !important;
   color: var(--neon-fuchsia) !important;
   -webkit-text-fill-color: var(--neon-fuchsia) !important;
-  filter: drop-shadow(0 0 28px rgba(255, 0, 122, 0.9));
+  filter: drop-shadow(0 0 28px rgba(192, 132, 252, 0.9);
   margin-right: 2px;
 }
 
@@ -288,8 +288,8 @@ button:disabled,
 }
 
 .capsule.cap-fuchsia {
-  background: linear-gradient(180deg, #ff7bc3 0%, #e60073 60%, #59002c 100%);
-  border: 1px solid #ffc2e0;
+  background: linear-gradient(180deg, #e9d5ff 0%, #a855f7 60%, #4c1d95 100%);
+  border: 1px solid #d8b4fe;
   box-shadow: 0 0 12px rgba(255, 0, 122, 0.9);
 }
 
@@ -908,25 +908,27 @@ button:disabled,
 }
 
 /* ========================================================= */
-/* 8. SISTEMA UNIVERSAL DE BOTONES Y VARIANTES               */
+/* 8. SISTEMA UNIVERSAL DE BOTONES CRISTAL 3D (MENTA/PÚRPURA)*/
 /* ========================================================= */
 .btn-pf-action { 
   width: 100%; 
   padding: 13px 18px; 
-  background: linear-gradient(180deg, rgba(0, 255, 204, 0.14) 0%, rgba(16, 4, 34, 0.65) 100%);
-  border: 1px solid rgba(0, 255, 204, 0.52);
-  border-top: 1px solid rgba(0, 255, 204, 0.85);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(16, 8, 28, 0.45) 100%);
+  border: 1px solid rgba(0, 255, 204, 0.48);
   border-radius: 14px; 
-  color: var(--neon-mint); 
+  color: #ffffff; 
   font-weight: 700; 
   font-size: 0.94rem; 
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer; 
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   box-shadow: 
-    0 6px 20px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  transition: transform 0.18s ease, box-shadow 0.22s ease, background 0.22s ease, border-color 0.22s ease; 
+    0 8px 22px rgba(0, 0, 0, 0.55),
+    inset 0 1px 2px rgba(255, 255, 255, 0.45),
+    inset 0 0 12px rgba(0, 255, 204, 0.16);
+  transition: transform 0.18s ease, box-shadow 0.22s ease, background 0.22s ease; 
   display: flex;
   align-items: center;
   justify-content: center;
@@ -935,139 +937,95 @@ button:disabled,
 }
 
 .btn-pf-action:hover { 
-  background: linear-gradient(180deg, rgba(0, 255, 204, 0.24) 0%, rgba(24, 6, 48, 0.78) 100%);
-  border-color: var(--neon-mint);
+  background: linear-gradient(135deg, rgba(0, 255, 204, 0.25) 0%, rgba(0, 180, 150, 0.14) 100%);
+  border-color: rgba(0, 255, 204, 0.85);
   box-shadow: 
-    0 8px 24px rgba(0, 255, 204, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    0 0 26px rgba(0, 255, 204, 0.42),
+    inset 0 1px 2px rgba(255, 255, 255, 0.7),
+    inset 0 0 14px rgba(0, 255, 204, 0.35);
   transform: translateY(-1px); 
 }
 
 .btn-pf-action:active {
-  transform: scale(0.985);
+  transform: scale(0.98);
 }
 
-.btn-pay-gradient {
-  background: linear-gradient(135deg, #2affd5 0%, #00e6b8 50%, #00a884 100%) !important;
-  color: #040109 !important;
-  border: 1px solid rgba(168, 255, 238, 0.65) !important;
+/* Botón Principal Cristal 3D Verde Menta */
+.btn-pay-gradient,
+.btn-mint-solid,
+.btn-green-solid,
+.btn-green-gradient,
+.btn-emerald-gradient {
+  background: linear-gradient(135deg, rgba(0, 255, 204, 0.38) 0%, rgba(0, 180, 150, 0.22) 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(0, 255, 204, 0.78) !important;
   border-radius: 14px !important;
   font-weight: 800 !important;
-  font-size: 1rem !important;
+  font-size: 0.96rem !important;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   box-shadow:
-    0 8px 24px rgba(0, 255, 204, 0.32),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
-    inset 0 -2px 6px rgba(0, 77, 58, 0.35) !important;
+    0 0 26px rgba(0, 255, 204, 0.45),
+    inset 0 1px 2px rgba(255, 255, 255, 0.75),
+    inset 0 0 14px rgba(0, 255, 204, 0.4) !important;
 }
 
-.btn-pay-gradient:hover {
-  filter: brightness(1.06);
+.btn-pay-gradient:hover,
+.btn-mint-solid:hover {
   box-shadow:
-    0 10px 30px rgba(0, 255, 204, 0.55),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.7) !important;
+    0 0 34px rgba(0, 255, 204, 0.65),
+    inset 0 1px 2px rgba(255, 255, 255, 0.9),
+    inset 0 0 18px rgba(0, 255, 204, 0.55) !important;
   transform: translateY(-1px);
 }
 
-.btn-pay-gradient:active {
-  transform: scale(0.985);
-}
-
-.btn-mint-solid {
-  background: var(--neon-mint) !important;
-  color: #05010a !important;
-  border: none !important;
-  font-weight: 800 !important;
-}
-
-.btn-fuchsia-solid {
-  background: var(--neon-fuchsia) !important;
-  color: #ffffff !important;
-  border: none !important;
-  font-weight: 800 !important;
-}
-
-.btn-blue-solid {
-  background: #0088ff !important;
-  color: #ffffff !important;
-  border: none !important;
-  font-weight: 800 !important;
-}
-
-.btn-green-solid {
-  background: #00cc66 !important;
-  color: #05010a !important;
-  border: none !important;
-  font-weight: 800 !important;
-}
-
-.btn-green-gradient {
-  background: linear-gradient(135deg, #00ffcc 0%, #009955 100%) !important;
-  color: #05010a !important;
-  border: none !important;
-  font-weight: 800 !important;
-}
-
-.btn-activate-gradient {
-  background: linear-gradient(135deg, #00ffcc 0%, #d230ff 100%) !important;
-  color: #05010a !important;
-  border: none !important;
-  font-weight: 800 !important;
-}
-
-.btn-emerald-gradient {
-  background: linear-gradient(135deg, #00b894 0%, #00cec9 100%) !important;
-  color: #05010a !important;
-  border: none !important;
-  font-weight: 800 !important;
-}
-
+/* Botón Cristal 3D Púrpura Neón (Reemplaza todos los fucsia/rosados) */
+.btn-fuchsia-solid,
+.btn-activate-gradient,
 .btn-waitlist-submit {
-  background: linear-gradient(135deg, var(--neon-fuchsia) 0%, var(--neon-purple) 100%) !important;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.46) 0%, rgba(126, 34, 206, 0.26) 100%) !important;
   color: #ffffff !important;
-  border: none !important;
+  border: 1px solid rgba(216, 180, 254, 0.7) !important;
   font-weight: 800 !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 0 28px rgba(168, 85, 247, 0.52),
+    inset 0 1px 2px rgba(255, 255, 255, 0.65),
+    inset 0 0 14px rgba(192, 132, 252, 0.45) !important;
+}
+
+.btn-fuchsia-solid:hover,
+.btn-activate-gradient:hover {
+  box-shadow:
+    0 0 34px rgba(168, 85, 247, 0.72),
+    inset 0 1px 2px rgba(255, 255, 255, 0.85),
+    inset 0 0 18px rgba(192, 132, 252, 0.6) !important;
+}
+
+/* Botón Peligro / Salir (Vidrio Púrpura Oscuro, sin rosado) */
+.btn-danger { 
+  background: linear-gradient(135deg, rgba(147, 51, 234, 0.24) 0%, rgba(30, 10, 50, 0.55) 100%) !important;
+  border: 1px solid rgba(192, 132, 252, 0.55) !important; 
+  color: #e9d5ff !important; 
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
+}
+
+.btn-danger:hover {
+  box-shadow: 0 0 20px rgba(168, 85, 247, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.55) !important;
 }
 
 .btn-biometric, 
 .btn-biometric-auth {
-  background: rgba(0, 255, 204, 0.1) !important;
-  border: 1.5px solid var(--neon-mint) !important;
-  color: var(--neon-mint) !important;
+  background: linear-gradient(135deg, rgba(0, 255, 204, 0.2) 0%, rgba(10, 20, 24, 0.5) 100%) !important;
+  border: 1px solid var(--neon-mint) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 20px rgba(0, 255, 204, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.5) !important;
 }
 
-.btn-biometric:hover,
-.btn-biometric-auth:hover {
-  background: var(--neon-mint) !important;
-  color: var(--bg-dark) !important;
-  box-shadow: 0 0 16px var(--neon-mint) !important;
-}
-
-.btn-danger { 
-  border-color: var(--neon-fuchsia) !important; 
-  color: var(--neon-fuchsia) !important; 
-  background: rgba(255, 0, 122, 0.1) !important; 
-}
-
-.btn-danger:hover {
-  box-shadow: 0 0 18px rgba(255, 0, 122, 0.6) !important;
-}
-
-.btn-fb { 
-  background: rgba(24, 119, 242, 0.18) !important; 
-  border: 1.5px solid #1877f2 !important; 
-  color: #ffffff !important; 
-}
-
-.btn-fb:hover {
-  background: #1877f2 !important;
-  box-shadow: 0 0 16px rgba(24, 119, 242, 0.7) !important;
-}
-
-.btn-full-width {
-  width: 100%;
-}
+.btn-full-width { width: 100%; }
 
 #sodie-logo-trigger, #btn-sodie-logo-trigger {
   touch-action: manipulation;
