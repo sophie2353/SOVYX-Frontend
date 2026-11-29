@@ -174,7 +174,7 @@
     });
 
     document.getElementById('btn-admin-back')?.addEventListener('click', () => {
-      window.location.href = '/admin';
+    window.location.href = '/admin.html';
     });
 
     // 5. Cerrar Sesión
