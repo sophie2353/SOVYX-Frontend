@@ -5,101 +5,52 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Panel Cliente | SODIE v4</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="/css/moods.css">
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
-    /* Layout Bento V4 para Panel Cliente */
     .client-auth-overlay {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px 16px;
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 20px 46px 20px 16px;
     }
-
-    .client-auth-card {
-      width: 100%;
-      max-width: 430px;
-    }
-
+    .client-auth-card { width: 100%; max-width: 430px; }
     .client-shell {
-      width: 100%;
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 20px 16px 48px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
+      width: 100%; max-width: 1180px; margin: 0 auto;
+      padding: 20px 46px 48px 16px;
+      display: flex; flex-direction: column; gap: 20px;
     }
-
+    .admin-sticky-bar {
+      position: sticky; top: 10px; z-index: 9990;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 14px; border-radius: 14px;
+      background: rgba(12, 8, 22, 0.9); border: 1px solid var(--accent, #c084fc);
+      backdrop-filter: blur(18px);
+    }
     .client-topbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 16px 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 12px; padding: 16px 20px;
     }
-
     .client-bento-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 20px;
-      width: 100%;
-      align-items: start;
+      display: grid; grid-template-columns: 1fr; gap: 20px; width: 100%; align-items: start;
     }
-
-    .client-col-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      min-width: 0;
-    }
-
+    .client-col-stack { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
     .card-foot {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.78rem;
-      color: var(--text-sub);
-      margin-top: 8px;
-      padding-top: 8px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.78rem; color: var(--text-sub); margin-top: 8px; padding-top: 8px;
       border-top: 1px solid rgba(255, 255, 255, 0.06);
     }
-
     .timer-pill-box {
-      background: rgba(4, 1, 10, 0.55);
-      border: 1px solid rgba(0, 255, 204, 0.28);
-      border-radius: 14px;
-      padding: 14px;
-      text-align: center;
-      margin: 12px 0 16px 0;
+      background: rgba(4, 1, 10, 0.55); border: 1px solid rgba(0, 255, 204, 0.28);
+      border-radius: 14px; padding: 14px; text-align: center; margin: 12px 0 16px 0;
     }
-
-    .v4-status-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
+    .v4-status-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
     .v4-status-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 12px;
-      background: rgba(255, 255, 255, 0.025);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 10px;
-      font-size: 0.84rem;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 12px; background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 10px; font-size: 0.84rem;
     }
-
     @media (min-width: 860px) {
-      .client-bento-grid {
-        grid-template-columns: 1.3fr 1fr;
-      }
-      .bento-span-2 {
-        grid-column: 1 / -1;
-      }
+      .client-bento-grid { grid-template-columns: 1.3fr 1fr; }
+      .bento-span-2 { grid-column: 1 / -1; }
     }
   </style>
 </head>
@@ -116,7 +67,7 @@
     </div>
   </div>
 
-  <!-- VISTA DE ACCESO CLIENTE -->
+  <!-- VISTA DE ACCESO CLIENTE CON BIOMETRÍA (SIN CONTRASEÑA) -->
   <main id="client-auth-view" class="client-auth-overlay">
     <div class="glass-card-dash client-auth-card">
       <div style="text-align: center; margin-bottom: 18px;">
@@ -124,12 +75,12 @@
           <span class="serif-s" style="font-size: 2.3rem !important;">S</span>ODIE
           <span class="mint-txt" style="font-family: 'Orbitron', sans-serif; font-size: 0.95rem; margin-left: 4px;">v4</span>
         </h1>
-        <span class="badge-client" style="display: inline-block; margin-top: 6px;">TERMINAL CORPORATIVA</span>
+        <span class="badge-client" style="display: inline-block; margin-top: 6px;">TERMINAL CORPORATIVA • BIOMETRÍA</span>
       </div>
 
       <h2 class="section-title mint-txt" style="justify-content: center; margin-bottom: 6px;" data-i18n="auth_client_title">Acceso Cliente SODIE</h2>
-      <p class="step-desc text-center" style="margin-bottom: 18px;" data-i18n="auth_client_subtitle">
-        Ingresa tu ID de cliente y contraseña para acceder al panel
+      <p class="step-desc text-center" style="margin-bottom: 18px;">
+        Ingresa tu ID de cliente y valida con tu huella o Face ID.
       </p>
 
       <div id="client-login-box" style="display: flex; flex-direction: column; gap: 14px;">
@@ -138,17 +89,12 @@
           <input type="text" id="client-id-input" placeholder="Ej. CLIENT-#01" data-i18n-placeholder="placeholder_client_id" />
         </div>
 
-        <div>
-          <label for="client-pass-input" class="mint-txt" style="font-size: 0.8rem; display: block; margin-bottom: 6px;" data-i18n="label_client_pass">Contraseña de Acceso</label>
-          <input type="password" id="client-pass-input" placeholder="••••••••" />
-        </div>
-
-        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px;">
-          <button type="button" id="btn-client-pass-login" onclick="sodieValidarPasswordCliente()" class="btn-pf-action btn-pay-gradient" data-i18n="btn_enter_panel">
-            Ingresar al Panel
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 4px;">
+          <button type="button" id="btn-client-bio-register" class="btn-pf-action btn-outline">
+            1. Registrar Biometría (Primera vez)
           </button>
-          <button type="button" id="btn-client-register" onclick="sodieRegistrarPasswordCliente()" class="btn-pf-action btn-fuchsia-solid" data-i18n="btn_register_first">
-            Registrar por Primera Vez
+          <button type="button" id="btn-client-bio-login" class="btn-pf-action btn-pay-gradient">
+            2. Entrar con Biometría ➔
           </button>
         </div>
       </div>
@@ -157,8 +103,17 @@
     </div>
   </main>
 
-  <!-- DASHBOARD CLIENTE V4 (OCULTO HASTA AUTENTICAR O BYPASS ADMIN) -->
+  <!-- DASHBOARD CLIENTE V4 -->
   <main id="app-dashboard" class="client-shell hidden">
+
+    <!-- BARRA FIJA SUPERIOR SOLO PARA ADMIN (REGRESO SIN BIOMETRÍA) -->
+    <div id="admin-sticky-bar" class="admin-sticky-bar hidden">
+      <button type="button" onclick="window.location.href='/admin.html'" class="btn-pf-action btn-white" style="width:auto; padding:8px 14px; font-size:0.8rem;">
+        ← Regresar a Vista ADMIN
+      </button>
+      <span class="badge-client">MODO AUDITORÍA ADMIN</span>
+    </div>
+
     <!-- BARRA SUPERIOR -->
     <header class="glass-card-dash client-topbar">
       <div style="display: flex; align-items: center; gap: 12px;">
@@ -169,37 +124,28 @@
         <span id="client-id-badge" class="badge-client" data-i18n="badge_active_client">Cliente Activo</span>
       </div>
 
-          <!-- BARRA EXCLUSIVA ADMIN: SELECTOR DE 4 CLIENTES + TEST CONCURRENTE -->
-    <section id="admin-client-switcher" class="glass-card-dash hidden" style="padding: 12px 16px; border-color: var(--neon-fuchsia);">
-      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;">
-        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <span class="fuchsia-txt font-bold" style="font-size: 0.78rem; letter-spacing: 0.5px;">MODO ADMIN:</span>
-          <button type="button" class="btn-pf-action admin-slot-btn" data-slot="CLIENT-#01" style="width: auto; padding: 6px 12px; font-size: 0.78rem;">CLIENT 1</button>
-          <button type="button" class="btn-pf-action admin-slot-btn" data-slot="CLIENT-#02" style="width: auto; padding: 6px 12px; font-size: 0.78rem;">CLIENT 2</button>
-          <button type="button" class="btn-pf-action admin-slot-btn" data-slot="CLIENT-#03" style="width: auto; padding: 6px 12px; font-size: 0.78rem;">CLIENT 3</button>
-          <button type="button" class="btn-pf-action admin-slot-btn" data-slot="CLIENT-#04" style="width: auto; padding: 6px 12px; font-size: 0.78rem;">CLIENT 4</button>
+      <!-- BARRA EXCLUSIVA ADMIN: SELECTOR DE 4 CLIENTES -->
+      <section id="admin-client-switcher" class="glass-card-dash hidden" style="padding: 12px 16px; border-color: var(--neon-fuchsia); width: 100%;">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;">
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span class="fuchsia-txt font-bold" style="font-size: 0.78rem;">MODO ADMIN:</span>
+            <button type="button" class="btn-pf-action admin-slot-btn" data-slot="CLIENT-#01" style="width: auto; padding: 6px 12px; font-size: 0.78rem;">CLIENT 1</button>
+            <button type="button" class="btn-pf-action admin-slot-btn" data-slot="CLIENT-#02" style="width: auto; padding: 6px 12px; font-size: 0.78rem;">CLIENT 2</button>
+            <button type="button" class="btn-pf-action admin-slot-btn" data-slot="CLIENT-#03" style="width: auto; padding: 6px 12px; font-size: 0.78rem;">CLIENT 3</button>
+            <button type="button" class="btn-pf-action admin-slot-btn" data-slot="CLIENT-#04" style="width: auto; padding: 6px 12px; font-size: 0.78rem;">CLIENT 4</button>
+          </div>
+          <button type="button" id="btn-run-4client-sim" class="btn-pf-action btn-pay-gradient" style="width: auto; padding: 7px 14px; font-size: 0.78rem;">
+            Simular 4 a la vez
+          </button>
         </div>
-
-        <button type="button" id="btn-run-4client-sim" class="btn-pf-action btn-pay-gradient" style="width: auto; padding: 7px 14px; font-size: 0.78rem;">
-          Simular 4 a la vez
-        </button>
-      </div>
-      <div id="sim-4clients-output" class="text-sub hidden" style="margin-top: 10px; font-size: 0.78rem; padding: 8px 10px; background: rgba(0,0,0,0.35); border-radius: 8px; border: 1px solid rgba(0,255,204,0.2);"></div>
-    </section>
-
-      <div style="display: flex; align-items: center; gap: 10px;">
-        <div class="cupos-badge">
-          <span class="purple-neon-dot"></span>
-          <span class="cupos-text">Sincronización Activa</span>
-        </div>
-        <button type="button" class="btn-icon" data-sodie-event="nav-admin" title="Acceso Admin">☰</button>
-      </div>
+        <div id="sim-4clients-output" class="text-sub hidden" style="margin-top: 10px; font-size: 0.78rem; padding: 8px 10px; background: rgba(0,0,0,0.35); border-radius: 8px;"></div>
+      </section>
     </header>
 
     <!-- BENTO GRID CLIENTE -->
     <div class="client-bento-grid">
 
-      <!-- 1. MÉTRICAS DE RENDIMIENTO (ANCHO COMPLETO) -->
+      <!-- 1. MÉTRICAS DE RENDIMIENTO -->
       <section class="glass-card-dash metrics-section bento-span-2">
         <div class="chat-header" style="margin-bottom: 12px;">
           <div>
@@ -256,116 +202,121 @@
         </div>
       </section>
 
-      <!-- 2. COLUMNA IZQUIERDA: BLOQUE DE INYECCIÓN (72H) -->
-      <section id="card-injection-flow" class="glass-card-dash">
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
-          <h3 class="section-title mint-txt" style="margin-bottom: 0;" data-i18n="title_audience_injection">Inyección de Audiencia</h3>
-          <span class="badge-client">Ciclo 72h</span>
-        </div>
-
-        <div class="timer-pill-box">
-          <span class="text-sub" style="font-size: 0.72rem; letter-spacing: 1px; display: block; margin-bottom: 4px;">PRÓXIMA VENTANA DE ACTUALIZACIÓN</span>
-          <div id="timer-24h-display" class="timer-digits mint-txt">72:00:00</div>
-        </div>
-
-        <div class="input-group-flow" style="display: flex; flex-direction: column; gap: 12px;">
-          <div class="form-row-2">
-            <div>
-              <label class="text-sub" style="font-size: 0.76rem; display: block; margin-bottom: 4px;">Países / Ciudades (ISO)</label>
-              <input type="text" id="client-paises" placeholder="Ej: US, MX, CO" data-i18n-placeholder="placeholder_country_city" />
-            </div>
-            <div>
-              <label class="text-sub" style="font-size: 0.76rem; display: block; margin-bottom: 4px;">Nicho Objetivo</label>
-              <input type="text" id="client-nicho" placeholder="Ej: SaaS B2B, FinTech" data-i18n-placeholder="placeholder_niche" />
-            </div>
+      <!-- 2. COLUMNA IZQUIERDA: BLOQUE DE INYECCIÓN (72H) + CALCULADORA UPGRADE 100% -->
+      <div class="client-col-stack">
+        <section id="card-injection-flow" class="glass-card-dash">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+            <h3 class="section-title mint-txt" style="margin-bottom: 0;" data-i18n="title_audience_injection">Inyección de Audiencia</h3>
+            <span class="badge-client">Ciclo 72h</span>
           </div>
 
-          <div class="form-row-2">
-            <div>
-              <label class="text-sub" style="font-size: 0.76rem; display: block; margin-bottom: 4px;">Ticket Objetivo (USD)</label>
-              <input type="number" id="client-value" placeholder="Sin centavos (ej: 1500)" data-i18n-placeholder="placeholder_avg_ticket" />
-            </div>
+          <div class="timer-pill-box">
+            <span class="text-sub" style="font-size: 0.72rem; letter-spacing: 1px; display: block; margin-bottom: 4px;">PRÓXIMA VENTANA DE ACTUALIZACIÓN</span>
+            <div id="timer-24h-display" class="timer-digits mint-txt">72:00:00</div>
+          </div>
+
+          <div class="input-group-flow" style="display: flex; flex-direction: column; gap: 12px;">
             <div class="form-row-2">
               <div>
-                <label class="text-sub" style="font-size: 0.76rem; display: block; margin-bottom: 4px;">Edad Min</label>
-                <input type="number" id="client-edad-min" placeholder="22" data-i18n-placeholder="placeholder_min_age" value="22" />
+                <label class="text-sub" style="font-size: 0.76rem; display: block; margin-bottom: 4px;">Países / Ciudades (ISO)</label>
+                <input type="text" id="client-paises" placeholder="Ej: US, MX, CO" />
               </div>
               <div>
-                <label class="text-sub" style="font-size: 0.76rem; display: block; margin-bottom: 4px;">Edad Max</label>
-                <input type="number" id="client-edad-max" placeholder="55" data-i18n-placeholder="placeholder_max_age" value="55" />
+                <label class="text-sub" style="font-size: 0.76rem; display: block; margin-bottom: 4px;">Nicho Objetivo</label>
+                <input type="text" id="client-nicho" placeholder="Ej: SaaS B2B, FinTech" />
               </div>
             </div>
+
+            <div class="form-row-2">
+              <div>
+                <label class="text-sub" style="font-size: 0.76rem; display: block; margin-bottom: 4px;">Ticket Objetivo (USD)</label>
+                <input type="number" id="client-value" placeholder="Sin centavos (ej: 1500)" />
+              </div>
+              <div class="form-row-2">
+                <div>
+                  <label class="text-sub" style="font-size: 0.76rem; display: block; margin-bottom: 4px;">Edad Min</label>
+                  <input type="number" id="client-edad-min" placeholder="22" value="22" />
+                </div>
+                <div>
+                  <label class="text-sub" style="font-size: 0.76rem; display: block; margin-bottom: 4px;">Edad Max</label>
+                  <input type="number" id="client-edad-max" placeholder="55" value="55" />
+                </div>
+              </div>
+            </div>
+
+            <button type="button" id="btn-client-upload-excel" onclick="sodieFlujoInyeccionCliente()" data-sodie-event="client-upload-excel" class="btn-pf-action btn-pay-gradient">
+              Actualizar Segmentación
+            </button>
+
+            <button type="button" id="btn-client-activate-campaign" data-sodie-event="client-activate-campaign" class="btn-pf-action btn-fuchsia-solid hidden" style="display: flex; justify-content: center; align-items: center; gap: 8px;">
+              <span id="btn-client-trigger-text">Activar Campaña</span>
+              <span id="btn-client-trigger-timer" class="hidden" style="font-family: 'Orbitron', monospace; font-size: 0.88em; background: rgba(0,0,0,0.25); padding: 2px 6px; border-radius: 4px;">00:00:00</span>
+            </button>
           </div>
+        </section>
 
-          <button type="button" id="btn-client-upload-excel" onclick="sodieFlujoInyeccionCliente()" data-sodie-event="client-upload-excel" class="btn-pf-action btn-pay-gradient" data-i18n="btn_update_segmentation">
-            Actualizar Segmentación
+        <!-- NUEVO: CALCULADORA DE FUGA / ROAS PARA CLIENTES EN PLAN 20% -->
+        <section class="glass-card-dash">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+            <h3 class="section-title fuchsia-txt" style="margin-bottom: 0;">Simulador de Fuga y ROAS</h3>
+            <span class="badge-client">Plan 20% → 100%</span>
+          </div>
+          <p class="step-desc" style="margin: 8px 0 14px;">
+            ¿Aún en fase de pruebas con el Plan 20%? Calcula en tiempo real cuánto capital pierdes cada mes por no operar al 100% de la capacidad de SODIE v4.
+          </p>
+          <button type="button" onclick="window.location.href='/calculadora.html'" class="btn-pf-action btn-white">
+            Abrir Calculadora de Pérdida y ROAS ➔
           </button>
+        </section>
+      </div>
 
-          <!-- Botón de activación de campaña con cronómetro -->
-          <button type="button" id="btn-client-activate-campaign" data-sodie-event="client-activate-campaign" class="btn-pf-action btn-fuchsia-solid hidden" style="position: relative; display: flex; justify-content: center; align-items: center; gap: 8px;">
-            <span id="btn-client-trigger-text" data-i18n="btn_activate_campaign">Activar Campaña</span>
-            <span id="btn-client-trigger-timer" class="hidden" style="font-family: 'Orbitron', monospace; font-size: 0.88em; background: rgba(0,0,0,0.25); padding: 2px 6px; border-radius: 4px;">00:00:00</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- 3. COLUMNA DERECHA: CICLO GLOBAL + ESTADO DE LICENCIA V4 -->
+      <!-- 3. COLUMNA DERECHA: CICLO GLOBAL + ESTADO + SOPORTE PUSH Y AGENTE -->
       <div class="client-col-stack">
-        <!-- TEMPORIZADOR GLOBAL DE CICLO -->
         <section class="glass-card-dash timer-section text-center">
-          <span class="timer-label" style="display: block; margin-bottom: 8px;" data-i18n="timer_global_cycle_title">ACCESO ACTIVO • CICLO DE EJECUCIÓN V4</span>
+          <span class="timer-label" style="display: block; margin-bottom: 8px;">ACCESO ACTIVO • CICLO DE EJECUCIÓN V4</span>
           <div id="global-timer-display" class="timer-digits mint-txt" style="margin-bottom: 8px;">672:00:00</div>
-          <span class="timer-sub" style="display: block; font-size: 0.78rem; color: var(--text-sub);" data-i18n="timer_global_cycle_sub">
+          <span class="timer-sub" style="display: block; font-size: 0.78rem; color: var(--text-sub);">
             INFRAESTRUCTURA CORPORATIVA SODIE V4 EN OPERACIÓN
           </span>
         </section>
 
-        <!-- ESTADO DEL SISTEMA V4 -->
         <section class="glass-card-dash">
-          <h3 class="section-title mint-txt" style="margin-bottom: 4px;" data-i18n="title_sodie_v35_features">Infraestructura SODIE v4</h3>
+          <h3 class="section-title mint-txt" style="margin-bottom: 4px;">Infraestructura SODIE v4</h3>
           <p class="step-desc">Parámetros activos de tu licencia corporativa.</p>
 
           <div class="v4-status-list">
-            <div class="v4-status-row">
-              <span class="text-sub">Protocolo de Maduración</span>
-              <span class="mint-txt font-bold">Radar 4h Activo</span>
-            </div>
-            <div class="v4-status-row">
-              <span class="text-sub">Frecuencia de Inyección</span>
-              <span class="mint-txt font-bold">Cada 72 horas</span>
-            </div>
-            <div class="v4-status-row">
-              <span class="text-sub">Cobertura Geográfica</span>
-              <span class="text-main font-bold">Hasta 5 países ISO</span>
-            </div>
-            <div class="v4-status-row">
-              <span class="text-sub">Control de Activos</span>
-              <span class="fuchsia-txt font-bold">100% Cuenta Cliente</span>
-            </div>
+            <div class="v4-status-row"><span class="text-sub">Protocolo de Maduración</span><span class="mint-txt font-bold">Radar 4h Activo</span></div>
+            <div class="v4-status-row"><span class="text-sub">Frecuencia de Inyección</span><span class="mint-txt font-bold">Cada 72 horas</span></div>
+            <div class="v4-status-row"><span class="text-sub">Cobertura Geográfica</span><span class="text-main font-bold">Hasta 5 países ISO</span></div>
+            <div class="v4-status-row"><span class="text-sub">Control de Activos</span><span class="fuchsia-txt font-bold">100% Cuenta Cliente</span></div>
           </div>
         </section>
 
-        <!-- CIERRE DE CICLO FINAL (OCULTO HASTA COMPLETAR) -->
-        <section id="section-week-4-complete" class="glass-card-dash hidden text-center">
-          <h3 class="section-title mint-txt" style="justify-content: center;" data-i18n="title_cycle_complete">¡Ciclo Completado!</h3>
-          <p class="step-desc" style="margin-bottom: 14px;" data-i18n="cycle_complete_desc">
-            Has finalizado satisfactoriamente el ciclo de ejecución y optimización de audiencia.
-          </p>
-          <button type="button" class="btn-pf-action btn-fuchsia-solid" data-sodie-event="renovar-cupo" data-i18n="btn_join_waitlist">
-            Renovar Cupo / Extender Licencia
-          </button>
+        <!-- NUEVO: SOPORTE PUSH Y AGENTE EN VIVO -->
+        <section class="glass-card-dash">
+          <h3 class="section-title">Soporte Técnico y Agente</h3>
+          <p class="step-desc" style="margin-bottom: 12px;">Activa alertas Push de tu cuenta o habla en vivo con el agente técnico.</p>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <button type="button" id="btn-sup-enable-push" class="btn-pf-action btn-outline">1. Activar Push</button>
+            <button type="button" id="btn-sup-sim-error" class="btn-pf-action btn-white">2. Reportar Fallo de Módulo</button>
+            <p id="sup-support-status" style="font-size: 0.78rem; min-height: 16px; margin: 0;"></p>
+            <button type="button" onclick="window.location.href='/agente.html'" class="btn-pf-action btn-outline">Hablar con Agente en Vivo ➔</button>
+          </div>
         </section>
       </div>
 
     </div>
 
     <footer class="dash-footer text-center" style="opacity: 0.65; font-size: 0.78rem; margin-top: 8px;">
-      <p data-i18n="footer_rights">© SODIE v4. 2026. TODOS LOS DERECHOS RESERVADOS</p>
+      <p>© SODIE v4. 2026. TODOS LOS DERECHOS RESERVADOS</p>
     </footer>
   </main>
 
   <script src="/js/i18n.js"></script>
   <script src="/js/config.js"></script>
+  <script src="/js/biometria.js"></script>
+  <script src="/js/soporte-push.js"></script>
+  <script src="/js/moods.js"></script>
   <script src="/js/client.js"></script>
 </body>
 </html>
