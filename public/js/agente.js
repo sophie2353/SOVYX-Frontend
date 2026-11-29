@@ -1,6 +1,6 @@
 /**
- * S#1 - Motor del Agente en Vivo (js/agente.js)
- * UI minimalista (solo Logo S o Replay Animado 0 KB) + Voz anti-freeze + Auto-escucha.
+ * SODIE - Motor del Agente en Vivo (js/agente.js)
+ * UI minimalista (Logo S o Replay Animado 0 KB) + Voz anti-freeze + Auto-escucha + Subtítulos.
  */
 (() => {
   const orb = document.getElementById('agent-orb');
@@ -49,7 +49,6 @@
     replayBar.style.width = '0%';
     replayTime.textContent = '00:00';
 
-    // Simula 1.2s de carga de video
     const tLoad = setTimeout(() => {
       replayLoading.classList.add('hidden');
       replayStage.classList.remove('hidden');
@@ -57,8 +56,8 @@
     }, 1200);
     replayTimers.push(tLoad);
   }
-  
-function escribirSubtitulo(pregunta, respuesta) {
+
+  function escribirSubtitulo(pregunta, respuesta) {
     if (!captionsBox || !captionAgent) return;
     clearInterval(typeTimer);
     captionsBox.classList.remove('hidden');
@@ -70,10 +69,9 @@ function escribirSubtitulo(pregunta, respuesta) {
       captionAgent.textContent += respuesta.charAt(i);
       i++;
       if (i >= respuesta.length) clearInterval(typeTimer);
-    }, 22); // Velocidad sincronizada con la voz
+    }, 22);
   }
-  
-  
+
   function correrBucleReplay(data) {
     const rows = [
       { label: 'Inversión Anuncios', val: `$${data.adSpend.toLocaleString()}/mes`, alert: false },
@@ -95,7 +93,6 @@ function escribirSubtitulo(pregunta, respuesta) {
       replayTimers.push(t);
     });
 
-    // Barra de progreso de 6 segundos en bucle
     let elapsed = 0;
     const totalMs = 6000;
     const step = 100;
@@ -218,7 +215,7 @@ function escribirSubtitulo(pregunta, respuesta) {
     window.speechSynthesis.speak(utter);
   }
 
-  // 4. MOTOR DE RESPUESTAS
+  // 4. MOTOR DE RESPUESTAS (100% SODIE)
   function buscarEnGuion(texto) {
     const q = texto.toLowerCase();
     const guion = window.GUION_AGENTE || {};
@@ -226,7 +223,7 @@ function escribirSubtitulo(pregunta, respuesta) {
     if (calcData && /(calcul|perdid|ahorro|gasto|roas|tiempo|numero|dato|video)/i.test(q)) {
       return {
         showReplay: true,
-        answer: `Según tus datos, inviertes $${calcData.adSpend.toLocaleString()} al mes en anuncios y $${calcData.agencySpend.toLocaleString()} en gestión. Estás perdiendo aproximadamente $${calcData.monthlyLoss.toLocaleString()} cada mes, $${calcData.annualLoss.toLocaleString()} al año y ${calcData.monthlyHoursLost} horas mensuales. Con S#1 cortas esa fuga desde la primera semana. ¿Activamos tu licencia ahora?`,
+        answer: `Según tus datos, inviertes $${calcData.adSpend.toLocaleString()} al mes en anuncios y $${calcData.agencySpend.toLocaleString()} en gestión. Estás perdiendo aproximadamente $${calcData.monthlyLoss.toLocaleString()} cada mes, $${calcData.annualLoss.toLocaleString()} al año y ${calcData.monthlyHoursLost} horas mensuales. Con SODIE cortas esa fuga desde la primera semana. ¿Activamos tu licencia ahora?`,
         cta: true
       };
     }
@@ -249,14 +246,14 @@ function escribirSubtitulo(pregunta, respuesta) {
     }
 
     return {
-      answer: 'En S#1 centralizas tus campañas, métricas en vivo y soporte técnico automatizado sin depender de agencias. ¿Quieres validar precio, seguridad o tiempos de activación?'
+      answer: 'En SODIE centralizas tus campañas, métricas en vivo y soporte técnico automatizado sin depender de agencias. ¿Quieres validar precio, seguridad o tiempos de activación?'
     };
   }
 
   function renderQuickReplies(isCta = false) {
     if (isCta) {
       quickEl.innerHTML = `
-        <button type="button" class="chip-btn cta" data-go="/flujo.html">Activar Licencia Ahora ($50,000) ➔</button>
+        <button type="button" class="chip-btn cta" data-go="/index.html#pf-card">Activar Licencia Ahora ($50,000) ➔</button>
         <button type="button" class="chip-btn" data-q="Ver mis pérdidas">Ver Replay Datos</button>
         <button type="button" class="chip-btn" data-q="Seguridad de mi cuenta">Seguridad</button>
       `;
@@ -279,13 +276,13 @@ function escribirSubtitulo(pregunta, respuesta) {
     });
   }
 
-    function procesarConsulta(texto) {
-    // 1. SALTO DIRECTO A PASARELA SIN REPETIR NADA
+  function procesarConsulta(texto) {
+    // SALTO DIRECTO A PASARELA EN INDEX.HTML SIN REPETIR NADA
     if (/(activar.*licencia|licencia ahora|ir a pago|pasarela|pagar ahora)/i.test(texto)) {
       detenerEscucha();
       detenerReplay();
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      window.location.href = '/flujo.html';
+      window.location.href = '/index.html#pf-card';
       return;
     }
 
@@ -303,7 +300,6 @@ function escribirSubtitulo(pregunta, respuesta) {
     renderQuickReplies(Boolean(resp.cta || consultaCount >= 2));
     hablar(fullText);
   }
-  
 
   // 5. EVENTOS
   btnMic?.addEventListener('click', iniciarEscucha);
@@ -323,17 +319,15 @@ function escribirSubtitulo(pregunta, respuesta) {
     if (!voiceEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
   });
 
+  // BOTÓN CASA -> VA DIRECTO A INDEX.HTML
   btnBack?.addEventListener('click', () => {
     detenerEscucha();
     detenerReplay();
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    const sesion = window.SodieBiometria?.obtenerSesion?.();
-    if (sesion?.role === 'ADMIN') window.location.href = '/panel.html';
-    else if (sesion?.role === 'SUPERVISOR') window.location.href = '/supervisor.html';
-    else window.location.href = '/flujo.html';
+    window.location.href = '/index.html';
   });
 
-  // 6. ARRANQUE INICIAL: SI VIENE DE CALCULADORA, LANZA EL REPLAY DE UNA VEZ
+  // 6. ARRANQUE INICIAL
   if (calcData) {
     iniciarReplay(calcData);
     renderQuickReplies(true);
