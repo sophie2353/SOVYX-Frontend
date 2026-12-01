@@ -1,10 +1,29 @@
 /**
- * S#1 - Agente de Soporte Técnico Push (js/soporte-push.js)
- * Conecta panel.html (ADMIN), flujo.html, supervisor.html y client.html con el backend de prueba.
+ * SOCREDI - Recovery & Error Alert SDK (v2)
+ * Rastrea abandono por: Botón, Dispositivo, Formulario extenso, Chatbot e Idioma.
+ * Conecta con Push VAPID + Slack Webhook del cliente.
  */
-(() => {
-  // URL DE BACKEND DE PRUEBA EN RENDER (sin barra al final)
-  const API_URL = 'https://apisimulacion-3re4.onrender.com';
+const SodieRecoverySDK = (() => {
+  const API_URL = 'https://apisimulacion-3re4.onrender.com'; // Tu backend en Render
+
+  // 1. GENERAR O RECUPERAR LEAD ID ÚNICO POR VISITANTE
+  let leadId = localStorage.getItem('sodie_lead_id');
+  if (!leadId) {
+    leadId = `LEAD-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+    localStorage.setItem('sodie_lead_id', leadId);
+  }
+
+  // Estado de sesión del visitante
+  const sessionTrack = {
+    apiKey: 'DEMO_KEY',
+    slackWebhook: '', // Opcional: si el cliente lo configura desde su panel
+    lastReason: null,
+    lastDetail: '',
+    formFieldsTouched: new Set(),
+    formSubmitted: false,
+    chatbotInteracted: false,
+    clickMap: {} // Para detectar botones rotos (rage clicks)
+  };
 
   function urlBase64ToUint8Array(base64String) {
     const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -15,168 +34,155 @@
     return outputArray;
   }
 
-  function setStatus(elId, msg) {
-    const el = document.getElementById(elId);
-    if (el) el.textContent = msg;
+  // 2. DETECTORES AUTOMÁTICOS DE FRICCIÓN
+  function iniciarDetectores() {
+    // A) IDIOMA: Compara idioma del navegador vs idioma de la web
+    const userLang = (navigator.language || 'es').slice(0, 2).toLowerCase();
+    const pageLang = (document.documentElement.lang || 'es').slice(0, 2).toLowerCase();
+    if (userLang !== pageLang) {
+      sessionTrack.lastReason = 'IDIOMA';
+      sessionTrack.lastDetail = `Navegador en "${userLang}" pero web en "${pageLang}"`;
+    }
+
+    // B) DISPOSITIVO: Detecta desbordamiento horizontal (web rota en móvil)
+    setTimeout(() => {
+      if (document.documentElement.scrollWidth > window.innerWidth + 12) {
+        sessionTrack.lastReason = 'DISPOSITIVO';
+        sessionTrack.lastDetail = `Desbordamiento en pantalla (${window.innerWidth}px)`;
+      }
+    }, 1500);
+
+    // C) FORMULARIO EXTENSO: Cuenta cuántos campos toca sin enviar
+    document.addEventListener('focusin', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) {
+        const fieldName = e.target.name || e.target.id || e.target.placeholder || 'campo';
+        sessionTrack.formFieldsTouched.add(fieldName);
+        if (sessionTrack.formFieldsTouched.size >= 3 && !sessionTrack.formSubmitted) {
+          sessionTrack.lastReason = 'FORMULARIO_EXTENSO';
+          sessionTrack.lastDetail = `Abandonó tras tocar ${sessionTrack.formFieldsTouched.size} campos`;
+        }
+      }
+    });
+
+    document.addEventListener('submit', () => {
+      sessionTrack.formSubmitted = true;
+      if (sessionTrack.lastReason === 'FORMULARIO_EXTENSO') {
+        sessionTrack.lastReason = null;
+      }
+    });
+
+    // D) BOTÓN ROTO (Rage Clicks: 3+ clics en el mismo botón en 1.5s) Y CHATBOT
+    document.addEventListener('click', (e) => {
+      const target = e.target.closest('button, a, [role="button"]');
+      if (!target) return;
+
+      // Detectar interacción con Chatbot
+      const inChat = target.closest('[id*="chat"], [class*="chat"], [id*="bot"]');
+      if (inChat) {
+        sessionTrack.chatbotInteracted = true;
+        sessionTrack.lastReason = 'CHATBOT';
+        sessionTrack.lastDetail = 'Salió tras interactuar con el chatbot sin convertir';
+        return;
+      }
+
+      // Detectar botón que no responde (3 clics rápidos seguidos)
+      const btnKey = target.id || target.innerText.trim().slice(0, 25) || 'boton';
+      const now = Date.now();
+      if (!sessionTrack.clickMap[btnKey] || now - sessionTrack.clickMap[btnKey].first > 1500) {
+        sessionTrack.clickMap[btnKey] = { count: 1, first: now };
+      } else {
+        sessionTrack.clickMap[btnKey].count++;
+        if (sessionTrack.clickMap[btnKey].count >= 3) {
+          sessionTrack.lastReason = 'BOTON_ERROR';
+          sessionTrack.lastDetail = `Botón sin respuesta: "${btnKey}"`;
+          enviarAlertaInmediata('BOTON_ERROR', sessionTrack.lastDetail);
+        }
+      }
+    });
+
+    // E) ERRORES REALES DE JAVASCRIPT EN EL NAVEGADOR
+    window.addEventListener('error', (event) => {
+      sessionTrack.lastReason = 'BOTON_ERROR';
+      sessionTrack.lastDetail = `Error JS: ${event.message}`;
+      enviarAlertaInmediata('BOTON_ERROR', sessionTrack.lastDetail);
+    });
+
+    // F) ENVÍO GARANTIZADO AL SALIR DE LA WEB (sendBeacon no se cancela al cerrar pestaña)
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden' && sessionTrack.lastReason) {
+        const payload = JSON.stringify({
+          apiKey: sessionTrack.apiKey,
+          leadId,
+          reason: sessionTrack.lastReason,
+          detail: sessionTrack.lastDetail,
+          url: window.location.href,
+          device: /Mobi|Android/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop',
+          lang: navigator.language,
+          slackWebhook: sessionTrack.slackWebhook
+        });
+        navigator.sendBeacon(`${API_URL}/api/tracker/exit`, new Blob([payload], { type: 'application/json' }));
+      }
+    });
   }
 
-  // 1. SUSCRIBIR DISPOSITIVO A NOTIFICACIONES PUSH (VAPID)
-  async function activarPush(role, statusElId) {
-    try {
-      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-        setStatus(statusElId, '❌ Este navegador no soporta Push (en iOS instálala primero en inicio).');
-        return;
-      }
+  function enviarAlertaInmediata(reason, detail) {
+    fetch(`${API_URL}/api/tracker/exit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        apiKey: sessionTrack.apiKey,
+        leadId,
+        reason,
+        detail,
+        url: window.location.href,
+        device: /Mobi|Android/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop',
+        lang: navigator.language,
+        slackWebhook: sessionTrack.slackWebhook
+      })
+    }).catch(() => {});
+  }
 
-      setStatus(statusElId, '⏳ Solicitando permiso de notificaciones...');
+  // 3. SUSCRIBIR AL VISITANTE (O AL EQUIPO) A PUSH VAPID CON SU LEAD_ID
+  async function activarPush(role = 'VISITOR', statusElId = null) {
+    const setStatus = (m) => { const el = document.getElementById(statusElId); if (el) el.textContent = m; };
+    try {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
       const perm = await Notification.requestPermission();
-      if (perm !== 'granted') {
-        setStatus(statusElId, '❌ Permiso denegado.');
-        return;
-      }
+      if (perm !== 'granted') return;
 
       const reg = await navigator.serviceWorker.register('/sw.js');
       await navigator.serviceWorker.ready;
+      const existing = await reg.pushManager.getSubscription();
+      if (existing) await existing.unsubscribe();
 
-      // Limpia suscripción anterior si Render reinició y regeneró las llaves VAPID
-      const existingSub = await reg.pushManager.getSubscription();
-      if (existingSub) {
-        await existingSub.unsubscribe();
-      }
-
-      setStatus(statusElId, '⏳ Conectando con servidor de notificaciones...');
-      const keyRes = await fetch(`${API_URL}/api/push/public-key`);
-      const { publicKey } = await keyRes.json();
-
+      const { publicKey } = await (await fetch(`${API_URL}/api/push/public-key`)).json();
       const subscription = await reg.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(publicKey)
       });
 
-      const subRes = await fetch(`${API_URL}/api/push/subscribe`, {
+      await fetch(`${API_URL}/api/push/subscribe`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ role, subscription })
+        body: JSON.stringify({ role, leadId, subscription })
       });
 
-      const data = await subRes.json();
-      setStatus(
-        statusElId,
-        data.ok ? `✅ Push activo para ${role} (llega incluso con pantalla bloqueada).` : '❌ Error al guardar suscripción.'
-      );
+      setStatus(`✅ Push activo (${role === 'VISITOR' ? leadId : role})`);
     } catch (err) {
-      setStatus(statusElId, `❌ Error Push: ${err.message}`);
+      setStatus(`❌ Error Push: ${err.message}`);
     }
   }
 
-  // 2. SUPERVISOR: SIMULAR FALLO -> AVISA A ADMIN POR PUSH
-  async function reportarErrorSupervisor() {
-    const btn = document.getElementById('btn-sup-sim-error');
-    const statusId = 'sup-support-status';
-
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = '⏳ REPARANDO MÓDULO...';
-    }
-    setStatus(statusId, '⚠️ Fallo detectado. Enviando alerta Push al Administrador...');
-
-    try {
-      const clientId = document.getElementById('dash-id-pill')?.textContent
-        || document.getElementById('client-role-badge')?.textContent
-        || 'SUP-#01';
-
-      const res = await fetch(`${API_URL}/api/support/incident`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          clientId,
-          moduleName: 'Botón Activar Campaña',
-          detail: 'Error 500 simulado en frontend/backend'
-        })
-      });
-
-      const data = await res.json();
-      if (data.ok) {
-        setStatus(
-          statusId,
-          '🛠️ Está fallando el módulo de campañas. Puedes bloquear el teléfono: te avisaremos por notificación Push en cuanto quede resuelto.'
-        );
-      }
-    } catch (err) {
-      setStatus(statusId, '❌ No se pudo conectar con el backend de soporte.');
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = '⚠️ Simular Error de Botón';
-      }
-    }
+  function init(config = {}) {
+    if (config.apiKey) sessionTrack.apiKey = config.apiKey;
+    if (config.slackWebhook) sessionTrack.slackWebhook = config.slackWebhook;
+    iniciarDetectores();
   }
 
-  // 3. ADMIN: MARCAR RESUELTO -> BOTÓN PASA A ACTIVATE + PUSH AL SUPERVISOR
-  async function resolverErrorAdmin() {
-    const statusId = 'adm-support-status';
-    setStatus(statusId, '⏳ Liberando módulo y enviando Push al Supervisor...');
-
-    try {
-      const res = await fetch(`${API_URL}/api/support/resolve`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
-      });
-      const data = await res.json();
-
-      if (data.ok) {
-        setStatus(
-          statusId,
-          data.supNotified
-            ? '✅ Resuelto: Botón en ACTIVATE y Push enviado al Supervisor.'
-            : '✅ Resuelto: Botón en ACTIVATE (el Supervisor aún no activó Push en su teléfono).'
-        );
-      }
-    } catch (err) {
-      setStatus(statusId, '❌ Error conectando con el backend de soporte.');
-    }
-  }
-
-  // 4. SINCRONIZAR ESTADO DEL BOTÓN EN SUPERVISOR (si entra tras recibir el Push)
-  async function sincronizarEstadoSupervisor() {
-    const btn = document.getElementById('btn-sup-sim-error');
-    if (!btn) return;
-
-    try {
-      const res = await fetch(`${API_URL}/api/support/status`);
-      const data = await res.json();
-      if (!data.ok) return;
-
-      if (data.buttonState === 'ERROR') {
-        btn.disabled = true;
-        btn.textContent = '⏳ REPARANDO MÓDULO...';
-        setStatus('sup-support-status', `🛠️ En reparación (${data.lastError}). Te avisaremos por Push al resolverse.`);
-      } else {
-        btn.disabled = false;
-        btn.textContent = '⚠️ Simular Error de Botón';
-      }
-    } catch {
-      // Silencioso si el backend está dormido en Render
-    }
-  }
-
-  // CONEXIÓN AUTOMÁTICA DE BOTONES AL CARGAR LA PÁGINA
-  document.addEventListener('DOMContentLoaded', () => {
-    // Botones de ADMIN (panel.html)
-    document.getElementById('btn-adm-enable-push')?.addEventListener('click', () => {
-      activarPush('ADMIN', 'adm-support-status');
-    });
-    document.getElementById('btn-adm-resolve-error')?.addEventListener('click', resolverErrorAdmin);
-
-    // Botones de SUPERVISOR / CLIENTE (flujo.html, supervisor.html, client.html)
-    document.getElementById('btn-sup-enable-push')?.addEventListener('click', () => {
-      activarPush('SUPERVISOR', 'sup-support-status');
-    });
-    document.getElementById('btn-sup-sim-error')?.addEventListener('click', reportarErrorSupervisor);
-
-    // Revisa el estado inicial y cada 8s por si Admin resuelve con la pantalla abierta
-    if (document.getElementById('btn-sup-sim-error')) {
-      sincronizarEstadoSupervisor();
-      setInterval(sincronizarEstadoSupervisor, 8000);
-    }
-  });
+  return { init, activarPush, getLeadId: () => leadId };
 })();
+
+// Arranque automático si se carga como script directo
+document.addEventListener('DOMContentLoaded', () => {
+  SodieRecoverySDK.init({ apiKey: 'DEMO_CLIENT_KEY' });
+});
