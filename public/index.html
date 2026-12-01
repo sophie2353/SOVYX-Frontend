@@ -54,6 +54,84 @@
       box-shadow: 0 0 18px rgba(0, 255, 204, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.4);
     }
     .plan-opt-btn.active small { color: #00ffcc; font-weight: 700; }
+
+    /* Casillas Legales (Privacidad + Condiciones) */
+    .legal-checks-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      margin: 14px 0;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.8rem;
+      color: #c0b4d8;
+    }
+    .legal-check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      cursor: pointer;
+      line-height: 1.35;
+    }
+    .legal-check-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      accent-color: #00ffcc;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .legal-check-row a {
+      color: #00ffcc;
+      text-decoration: underline;
+    }
+    .legal-error-msg {
+      color: #c084fc;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    /* Selector de Método de Pago (Wio Bank vs NOWPayments) */
+    .payment-methods-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(0, 255, 204, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .method-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .wio-details-card {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(6, 2, 16, 0.75);
+      border: 1px solid rgba(0, 255, 204, 0.4);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .wio-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .wio-row span { color: #c0b4d8; }
+    .wio-row strong { color: #fff; font-family: 'Orbitron', sans-serif; font-size: 0.78rem; text-align: right; }
   </style>
 </head>
 
@@ -192,8 +270,8 @@
               <stop offset="100%" stop-color="#00ffcc" stop-opacity="0.0"/>
             </linearGradient>
             <linearGradient id="fuchsiaGlowGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#ff007a" stop-opacity="0.38"/>
-              <stop offset="100%" stop-color="#ff007a" stop-opacity="0.0"/>
+              <stop offset="0%" stop-color="#c084fc" stop-opacity="0.38"/>
+              <stop offset="100%" stop-color="#c084fc" stop-opacity="0.0"/>
             </linearGradient>
           </defs>
         </svg>
@@ -249,7 +327,7 @@
             <div class="card-chart">
               <svg viewBox="0 0 200 60" preserveAspectRatio="none" style="width:100%; height:42px;">
                 <path d="M0,48 Q60,34 110,28 T200,14 L200,60 L0,60 Z" fill="url(#fuchsiaGlowGrad)" />
-                <path d="M0,48 Q60,34 110,28 T200,14" fill="none" stroke="#ff007a" stroke-width="2.5" stroke-linecap="round" />
+                <path d="M0,48 Q60,34 110,28 T200,14" fill="none" stroke="#c084fc" stroke-width="2.5" stroke-linecap="round" />
               </svg>
             </div>
           </article>
@@ -260,7 +338,7 @@
             <div class="card-chart">
               <svg viewBox="0 0 200 60" preserveAspectRatio="none" style="width:100%; height:42px;">
                 <path d="M0,14 Q50,28 100,22 T200,48 L200,60 L0,60 Z" fill="url(#fuchsiaGlowGrad)" />
-                <path d="M0,14 Q50,28 100,22 T200,48" fill="none" stroke="#ff007a" stroke-width="2.5" stroke-linecap="round" />
+                <path d="M0,14 Q50,28 100,22 T200,48" fill="none" stroke="#c084fc" stroke-width="2.5" stroke-linecap="round" />
               </svg>
             </div>
           </article>
@@ -276,7 +354,7 @@
         </div>
       </section>
 
-      <!-- 2. CALCULADORA INTERACTIVA (CONECTADA A calculadora.html) -->
+      <!-- 2. CALCULADORA INTERACTIVA -->
       <section id="ia3-calculator-analyzer" class="glass-card-dash metrics-analyzer-section">
         <div class="chat-header" style="margin-bottom: 8px;">
           <h3 class="section-title" style="margin-bottom: 0;" data-i18n="title_ia3_analyzer">Calculadora de Fuga y ROAS</h3>
@@ -313,8 +391,8 @@
 
           <div class="video-card-item">
             <div class="video-item-head">
-              <strong style="font-size: 0.9rem; color: #fff;">2. Flujo Post-Pago NOWPayments</strong>
-              <span class="text-sub" style="font-size: 0.75rem;">Validación en blockchain y asignación de ID</span>
+              <strong style="font-size: 0.9rem; color: #fff;">2. Flujo Post-Pago Corporativo</strong>
+              <span class="text-sub" style="font-size: 0.75rem;">Validación de pago y asignación de ID</span>
             </div>
             <div class="video-container-glass">
               <video id="sodie-postpay-video" controls playsinline preload="metadata" class="demo-video-player">
@@ -328,7 +406,7 @@
 
     <!-- COLUMNA DERECHA (Agente en Vivo + Checkout Plan Fundador 100% / 20% V5) -->
     <div class="bento-col-right">
-      <!-- 4. AGENTE EN VIVO (CONECTADO A agente.html) -->
+      <!-- 4. AGENTE EN VIVO -->
       <section id="chat-section-anchor" class="glass-card-dash chat-section">
         <div class="chat-header" style="margin-bottom: 10px;">
           <h3 class="section-title" style="margin-bottom: 0;">Agente Técnico en Vivo</h3>
@@ -339,7 +417,7 @@
         </div>
 
         <p class="step-desc" style="margin-bottom: 16px;">
-          Resuelve dudas sobre infraestructura, contratos, seguridad y métricas por voz o texto en tiempo real con el Agente S#1.
+          Resuelve dudas sobre infraestructura, contratos, seguridad y métricas por voz o texto en tiempo real con el Agente SODIE.
         </p>
 
         <button type="button" onclick="window.location.href='/agente.html'" class="btn-pf-action btn-pay-gradient full-width" data-sodie-event="enviar-chat">
@@ -347,7 +425,7 @@
         </button>
       </section>
 
-      <!-- 5. CHECKOUT PLAN FUNDADOR 100% vs 20% (PAGO V5) -->
+      <!-- 5. CHECKOUT PLAN FUNDADOR 100% vs 20% (WIO BANK + NOWPAYMENTS) -->
       <section id="pf-card" class="glass-card-dash pf-section">
         <div id="pf-active-payment-flow">
           <div id="pf-intro-card" class="text-center">
@@ -362,48 +440,105 @@
             <div class="plan-selector-grid">
               <button type="button" class="plan-opt-btn active" data-plan="100">
                 <strong>Plan Fundador 100%</strong>
-                <small>$50,000 USDC • Anual V4</small>
+                <small>$50,000 USD • Anual V4</small>
               </button>
               <button type="button" class="plan-opt-btn" data-plan="20">
                 <strong>Plan Fundador 20%</strong>
-                <small>$20,000 USDC • Anual V5</small>
+                <small>$20,000 USD • Anual V5</small>
               </button>
             </div>
 
             <div class="checkout-v4-price-box">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                <span id="plan-selected-label" class="mint-txt font-bold" style="font-size: 0.95rem;">Plan Fundador 100% • SODIE v4</span>
+                <span id="plan-selected-label" class="mint-txt font-bold" style="font-size: 0.95rem;">Plan Fundador 100% • Anual SODIE v4</span>
                 <span class="badge-client" data-i18n="badge_10_slots">2 Cupos</span>
               </div>
 
               <div id="plan-selected-price" style="font-family: 'Orbitron', sans-serif; font-size: clamp(1.7rem, 4vw, 2.2rem); font-weight: 900; color: #fff; margin: 6px 0;">
-                $50.000 <small style="font-size: 0.95rem; color: var(--neon-mint); font-weight: 700;">USDC / año</small>
+                $50.000 <small style="font-size: 0.95rem; color: var(--neon-mint); font-weight: 700;">USD / año</small>
               </div>
 
               <div style="margin-bottom: 14px;">
-                <span class="fuchsia-txt font-bold" style="font-size: 0.85rem;">Red: Polygon / Ethereum / TRC20 (NOWPayments)</span>
+                <span class="fuchsia-txt font-bold" style="font-size: 0.82rem;">Transferencia Bancaria (Wio Bank) o Cripto (NOWPayments)</span>
               </div>
 
-              <div class="timer-section" style="padding: 12px; background: rgba(4, 1, 10, 0.55); border: 1px solid rgba(0, 255, 204, 0.25); border-radius: 12px; margin-bottom: 16px;">
+              <div class="timer-section" style="padding: 12px; background: rgba(4, 1, 10, 0.55); border: 1px solid rgba(0, 255, 204, 0.25); border-radius: 12px; margin-bottom: 14px;">
                 <span class="timer-label" id="timer-status-title" style="display: block; font-size: 0.72rem;" data-i18n="timer_title">TIEMPO PARA CIERRE DE VENTANA V4</span>
                 <div id="timer-main-display" class="timer-digits">720:00:00</div>
                 <span class="timer-sub" id="timer-status-sub" style="display: block;" data-i18n="timer_sub">Capacidad limitada a 2 licencias corporativas activas</span>
               </div>
 
-              <button type="button" id="btn-procesar-pago-pasarela" class="btn-pf-action btn-pay-gradient full-width" data-sodie-event="desplegar_iframe" data-i18n="btn_pay_main">
+              <!-- CASILLAS OBLIGATORIAS: PRIVACIDAD + CONDICIONES DE USO -->
+              <div class="legal-checks-box">
+                <label class="legal-check-row">
+                  <input type="checkbox" id="chk-privacy" />
+                  <span>Acepto los <a href="privacidad y datos.html" target="_blank">Términos de Privacidad</a> y el tratamiento de datos corporativos.</span>
+                </label>
+                <label class="legal-check-row">
+                  <input type="checkbox" id="chk-terms" />
+                  <span>Acepto las <a href="condiciones.html" target="_blank">Condiciones de Uso</a> y el acuerdo de licencia SODIE.</span>
+                </label>
+              </div>
+
+              <div id="legal-error-msg" class="legal-error-msg hidden">
+                Debes marcar ambas casillas para habilitar los métodos de pago.
+              </div>
+
+              <!-- BOTÓN PRINCIPAL DE PAGO (DESPLIEGA WIO BANK Y NOWPAYMENTS) -->
+              <button type="button" id="btn-open-payment-methods" class="btn-pf-action btn-pay-gradient full-width">
                 PAGAR PLAN FUNDADOR 100%
+              </button>
+
+              <!-- PASO 2: ELEGIR MÉTODO (WIO BANK vs NOWPAYMENTS) -->
+              <div id="pf-payment-methods" class="payment-methods-box hidden">
+                <span class="text-sub" style="font-size: 0.78rem; font-weight: 700; letter-spacing: 0.5px;">SELECCIONA TU MÉTODO DE PAGO:</span>
+                <div class="method-grid">
+                  <button type="button" id="btn-method-wio" class="btn-pf-action btn-pay-gradient" style="font-size: 0.8rem; padding: 12px 10px;">
+                    Transferencia<br>(Wio Bank)
+                  </button>
+                  <button type="button" id="btn-method-nowpay" class="btn-pf-action btn-fuchsia-solid" style="font-size: 0.8rem; padding: 12px 10px;">
+                    Pago Cripto<br>(NOWPayments)
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL A: TRANSFERENCIA BANCARIA WIO BANK -->
+          <div id="pf-step-wio" class="wio-details-card hidden">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <h4 class="mint-txt" style="font-size: 0.92rem; margin: 0;">Transferencia Corporativa • Wio Bank</h4>
+              <span class="badge-client">UAE / USD</span>
+            </div>
+            <p class="step-desc" style="font-size: 0.78rem;">
+              Realiza la transferencia por el monto exacto e incluye la referencia para activar tu licencia al instante.
+            </p>
+
+            <div class="wio-row"><span>Banco</span><strong>Wio Bank PJSC (UAE)</strong></div>
+            <div class="wio-row"><span>Beneficiario</span><strong>SOCREDI LLC</strong></div>
+            <div class="wio-row"><span>IBAN / Cuenta</span><strong id="wio-iban">AE00 0000 0000 0000 0000 000</strong></div>
+            <div class="wio-row"><span>SWIFT / BIC</span><strong>WIOBAEADXXX</strong></div>
+            <div class="wio-row"><span>Monto Exacto</span><strong id="wio-amount" class="mint-txt">$50,000 USD</strong></div>
+            <div class="wio-row"><span>Referencia</span><strong id="wio-ref">SODIE-100-V4</strong></div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px;">
+              <button type="button" id="btn-copy-wio" class="btn-pf-action" style="font-size: 0.78rem; padding: 10px;">
+                Copiar Datos
+              </button>
+              <button type="button" id="btn-confirm-wio" class="btn-pf-action btn-pay-gradient" style="font-size: 0.78rem; padding: 10px;">
+                Ya Transferí ➔
               </button>
             </div>
           </div>
 
-          <!-- Iframe NOWPayments (Cambia dinámicamente entre 100% y 20% V5) -->
+          <!-- PANEL B: IFRAME NOWPAYMENTS (CRIPTO) -->
           <div id="pf-step-iframe" class="iframe-payment-box hidden" style="margin-top: 16px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
               <h4 id="iframe-plan-title" class="mint-txt" style="font-size: 0.9rem;" data-i18n="title_secure_gateway">Pasarela Cripto Non-Custodial (100%)</h4>
               <span class="badge-client">SSL 256-bit</span>
             </div>
             <div class="iframe-container">
-              <iframe id="nowpayments-iframe" src="https://nowpayments.io/embeds/payment-widget?iid=4928691633" width="100%" height="680" frameborder="0" scrolling="no" style="width: 100%; max-width: 100%; border: none; overflow-y: hidden; border-radius: 12px;">
+              <iframe id="nowpayments-iframe" src="https://nowpayments.io/embeds/payment-widget?iid=493" width="100%" height="680" frameborder="0" scrolling="no" style="width: 100%; max-width: 100%; border: none; overflow-y: hidden; border-radius: 12px;">
                 No se puede cargar el widget
               </iframe>
             </div>
@@ -426,13 +561,6 @@
                 <input type="number" id="sodie-edad-max" placeholder="Edad Max (ej: 55)" data-i18n-placeholder="placeholder_max_age" value="55" />
               </div>
 
-              <div style="display: flex; align-items: flex-start; gap: 10px; margin-top: 6px; font-size: 0.82rem; color: rgba(255, 255, 255, 0.75); text-align: left;">
-                <input type="checkbox" id="sodie-terms" required style="margin-top: 3px; accent-color: #00ffcc; cursor: pointer;" />
-                <label for="sodie-terms" style="cursor: pointer; line-height: 1.4;">
-                  Acepto los <a href="privacidad y datos.html" target="_blank" style="color: #00ffcc; text-decoration: underline;">términos de privacidad, registro de IP y contrato B2B</a>.
-                </label>
-              </div>
-
               <button type="button" id="btn-client-upload-file" onclick="ejecutarBotonSODIE(event, 'cargar-excel')" class="btn-pf-action btn-pay-gradient" data-sodie-event="Excel_Upload" data-i18n="btn_save_confirmation">
                 Guardar e Inyectar Audiencia
               </button>
@@ -451,46 +579,133 @@
   <script src="/js/config.js"></script>
   <script src="/js/app.js"></script>
 
-  <!-- Lógica ligera para alternar Plan Fundador 100% vs 20% (Pago V5) -->
+  <!-- Lógica de Planes (100% / 20% V5) + Casillas Legales + Wio Bank / NOWPayments -->
   <script>
     (() => {
       const PLANS = {
         '100': {
           label: 'Plan Fundador 100% • Anual SODIE v4',
-          priceHtml: '$50.000 <small style="font-size: 0.95rem; color: var(--neon-mint); font-weight: 700;">USDC / año</small>',
+          priceHtml: '$50.000 <small style="font-size: 0.95rem; color: var(--neon-mint); font-weight: 700;">USD / año</small>',
           btnText: 'PAGAR PLAN FUNDADOR 100%',
+          wioAmount: '$50,000 USD',
+          wioRef: 'SODIE-100-V4',
           iframeTitle: 'Pasarela Cripto Non-Custodial (100%)',
           iframeSrc: 'https://nowpayments.io/embeds/payment-widget?iid=4928691633'
         },
         '20': {
           label: 'Plan Fundador 20% • Anual SODIE v5',
-          priceHtml: '$20.000 <small style="font-size: 0.95rem; color: var(--neon-mint); font-weight: 700;">USDC (Reserva 20%)</small>',
+          priceHtml: '$20.000 <small style="font-size: 0.95rem; color: var(--neon-mint); font-weight: 700;">USD (Reserva 20%)</small>',
           btnText: 'PAGAR PLAN FUNDADOR 20% (V5)',
+          wioAmount: '$20,000 USD',
+          wioRef: 'SODIE-20-V5',
           iframeTitle: 'Pasarela Cripto Non-Custodial (20% • Pago V5)',
-          // 👇 PEGA AQUÍ EL LINK DEL WIDGET DE NOWPAYMENTS PARA EL 20% (PAGO V5)
+          // 👇 PEGA AQUÍ TU LINK DE NOWPAYMENTS PARA EL 20% (V5)
           iframeSrc: 'https://nowpayments.io/embeds/payment-widget?iid=TU_IID_V5_20_PORCIENTO'
         }
       };
 
-      const btns = document.querySelectorAll('.plan-opt-btn');
+      let activePlanKey = '100';
+
+      const planBtns = document.querySelectorAll('.plan-opt-btn');
       const labelEl = document.getElementById('plan-selected-label');
       const priceEl = document.getElementById('plan-selected-price');
-      const payBtn = document.getElementById('btn-procesar-pago-pasarela');
+      const openPayBtn = document.getElementById('btn-open-payment-methods');
+      const methodsBox = document.getElementById('pf-payment-methods');
+      const wioBox = document.getElementById('pf-step-wio');
+      const iframeBox = document.getElementById('pf-step-iframe');
       const iframeTitle = document.getElementById('iframe-plan-title');
       const iframeEl = document.getElementById('nowpayments-iframe');
+      const wioAmountEl = document.getElementById('wio-amount');
+      const wioRefEl = document.getElementById('wio-ref');
+      const chkPrivacy = document.getElementById('chk-privacy');
+      const chkTerms = document.getElementById('chk-terms');
+      const legalErr = document.getElementById('legal-error-msg');
 
-      btns.forEach(btn => {
+      // 1. Cambiar entre Plan 100% y Plan 20%
+      planBtns.forEach(btn => {
         btn.addEventListener('click', () => {
-          btns.forEach(b => b.classList.remove('active'));
+          planBtns.forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
-          const p = PLANS[btn.dataset.plan];
+          activePlanKey = btn.dataset.plan;
+          const p = PLANS[activePlanKey];
           if (!p) return;
+
           labelEl.textContent = p.label;
           priceEl.innerHTML = p.priceHtml;
-          payBtn.textContent = p.btnText;
+          openPayBtn.textContent = p.btnText;
+          wioAmountEl.textContent = p.wioAmount;
+          wioRefEl.textContent = p.wioRef;
           iframeTitle.textContent = p.iframeTitle;
           iframeEl.src = p.iframeSrc;
         });
+      });
+
+      // Ocultar error legal apenas marquen ambas casillas
+      [chkPrivacy, chkTerms].forEach(chk => {
+        chk?.addEventListener('change', () => {
+          if (chkPrivacy.checked && chkTerms.checked) legalErr.classList.add('hidden');
+        });
+      });
+
+      // 2. Botón principal PAGAR -> Valida casillas y muestra Wio Bank / NOWPayments
+      openPayBtn?.addEventListener('click', () => {
+        if (!chkPrivacy.checked || !chkTerms.checked) {
+          legalErr.classList.remove('hidden');
+          return;
+        }
+        legalErr.classList.add('hidden');
+        methodsBox.classList.toggle('hidden');
+        if (methodsBox.classList.contains('hidden')) {
+          wioBox.classList.add('hidden');
+          iframeBox.classList.add('hidden');
+        } else {
+          methodsBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+
+      // 3. Elegir Wio Bank
+      document.getElementById('btn-method-wio')?.addEventListener('click', () => {
+        iframeBox.classList.add('hidden');
+        wioBox.classList.remove('hidden');
+        wioBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+
+      // 4. Elegir NOWPayments
+      document.getElementById('btn-method-nowpay')?.addEventListener('click', () => {
+        wioBox.classList.add('hidden');
+        iframeBox.classList.remove('hidden');
+        iframeBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+
+      // 5. Copiar datos bancarios de Wio Bank
+      document.getElementById('btn-copy-wio')?.addEventListener('click', (e) => {
+        const p = PLANS[activePlanKey];
+        const iban = document.getElementById('wio-iban')?.textContent || '';
+        const text = `Banco: Wio Bank PJSC (UAE)\nBeneficiario: SOCREDI LLC\nIBAN: ${iban}\nSWIFT: WIOBAEADXXX\nMonto: ${p.wioAmount}\nReferencia: ${p.wioRef}`;
+        navigator.clipboard?.writeText(text).then(() => {
+          e.target.textContent = '✓ Copiado';
+          setTimeout(() => { e.target.textContent = 'Copiar Datos'; }, 2000);
+        });
+      });
+
+      // 6. Confirmar transferencia Wio Bank -> Notifica a Admin y habilita Paso 1 (Segmentación)
+      document.getElementById('btn-confirm-wio')?.addEventListener('click', () => {
+        const p = PLANS[activePlanKey];
+        const notif = {
+          id: `WIO-${Date.now()}`,
+          clientId: window.CLIENT_STATE?.clientId || 'NUEVO-CLIENTE',
+          amount: p.wioAmount,
+          network: 'Wio Bank (Transferencia)',
+          status: 'EN VERIFICACIÓN',
+          timestamp: new Date().toLocaleString('es-VE')
+        };
+        const existing = JSON.parse(localStorage.getItem('sodie_admin_payment_notifications') || '[]');
+        existing.unshift(notif);
+        localStorage.setItem('sodie_admin_payment_notifications', JSON.stringify(existing.slice(0, 30)));
+
+        document.getElementById('pf-intro-card')?.classList.add('hidden');
+        wioBox.classList.add('hidden');
+        document.getElementById('pf-step-excel')?.classList.remove('hidden');
       });
     })();
   </script>
