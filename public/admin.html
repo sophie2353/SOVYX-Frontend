@@ -11,7 +11,12 @@
       width: 100%;
       max-width: 1200px;
       margin: 0 auto;
-      padding: 20px 46px 48px 16px; /* Espacio derecho para el switcher vertical */
+      padding: 20px 46px 48px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .admin-dash-stack {
       display: flex;
       flex-direction: column;
       gap: 20px;
@@ -73,7 +78,7 @@
   </div>
 
   <main class="admin-shell">
-    <!-- ACCESO ADMINISTRATIVO BIOMÉTRICO (SIN CONTRASEÑA) -->
+    <!-- ACCESO ADMINISTRATIVO BIOMÉTRICO -->
     <section id="admin-auth-card" class="glass-card-dash admin-auth-wrap">
       <div style="text-align: center; margin-bottom: 16px;">
         <h1 class="logo-title" style="font-size: 2rem !important;">
@@ -97,7 +102,7 @@
     </section>
 
     <!-- PANEL DE CONTROL ADMIN -->
-    <div id="admin-dashboard-content" class="hidden" style="display: flex; flex-direction: column; gap: 20px;">
+    <div id="admin-dashboard-content" class="admin-dash-stack hidden">
 
       <!-- 1. BARRA SUPERIOR DE COMANDO -->
       <header class="glass-card-dash admin-topbar">
@@ -124,7 +129,7 @@
         <section class="glass-card-dash bento-span-2">
           <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;">
             <div style="display: flex; align-items: center; gap: 10px;">
-              <h3 class="section-title mint-txt" style="margin-bottom: 0;">Pagos Recibidos (NOWPayments)</h3>
+              <h3 class="section-title mint-txt" style="margin-bottom: 0;">Pagos Recibidos (NOWPayments / Wio)</h3>
               <span id="admin-payments-count" class="badge-client">0 nuevos</span>
             </div>
             <div style="display: flex; gap: 8px;">
@@ -134,20 +139,20 @@
           </div>
 
           <div id="admin-payments-feed" class="payments-feed">
-            <div class="payment-empty">Esperando confirmaciones de pago desde app.js / NOWPayments...</div>
+            <div class="payment-empty">Esperando confirmaciones reales de NOWPayments / Wio Bank...</div>
           </div>
         </section>
 
         <!-- AGENTE DE SOPORTE Y NOTIFICACIONES PUSH (VAPID) -->
         <section class="glass-card-dash bento-span-2">
           <h3 class="section-title mint-txt">Notificaciones Push y Soporte Técnico</h3>
-          <p class="step-desc" style="margin-bottom: 12px;">Activa tus alertas Push en este dispositivo, prueba el banner en pantalla bloqueada o libera botones del Supervisor/Cliente.</p>
+          <p class="step-desc" style="margin-bottom: 12px;">Activa tus alertas Push en este dispositivo, envía una prueba instantánea a ADMIN o libera botones del Supervisor/Cliente.</p>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px;">
             <button type="button" id="btn-adm-enable-push" class="btn-pf-action btn-outline">
               1. Activar Notificaciones Push
             </button>
             <button type="button" id="btn-adm-test-push" class="btn-pf-action btn-outline">
-              2. Probar Push Real (5s)
+              2. Probar Push Real (ADMIN)
             </button>
             <button type="button" id="btn-adm-resolve-error" class="btn-pf-action btn-white">
               3. Resolver Error y Activar Botón
@@ -170,16 +175,21 @@
           </div>
         </section>
 
-        <!-- BLOQUE DERECHO 1: DISPARADORES DE CAMPAÑA -->
+        <!-- BLOQUE DERECHO 1: DISPARADORES APOLLO + LINKEDIN V4 -->
         <section class="glass-card-dash" style="justify-content: space-between;">
           <div>
-            <h3 class="section-title fuchsia-txt">Disparadores de Campaña V4</h3>
-            <p class="step-desc" style="margin-bottom: 14px;">Ejecución directa con Token Maestro de Administración.</p>
+            <h3 class="section-title fuchsia-txt">Disparadores LinkedIn Ads V4</h3>
+            <p class="step-desc" style="margin-bottom: 12px;">Extracción en Apollo + audiencia SHA256 y creación de borrador en LinkedIn.</p>
           </div>
 
           <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div>
+              <label for="admin-daily-budget" class="text-sub" style="font-size: 0.76rem; display: block; margin-bottom: 4px;">Presupuesto Diario Borrador (USD)</label>
+              <input type="number" id="admin-daily-budget" placeholder="50" value="50" min="10" />
+            </div>
+
             <button type="button" id="btn-trigger-active-campaign" class="btn-pf-action btn-pay-gradient">
-              <span id="btn-trigger-text">Activar Campaña Directa</span>
+              <span id="btn-trigger-text">Crear Borrador LinkedIn V4</span>
               <span id="btn-trigger-timer" class="hidden" style="font-family: 'Orbitron', monospace; font-size: 0.88em; background: rgba(0,0,0,0.25); padding: 2px 6px; border-radius: 4px;">00:00:00</span>
             </button>
 
@@ -189,23 +199,31 @@
           </div>
         </section>
 
-        <!-- BLOQUE IZQUIERDO 2: SEGMENTACIÓN GLOBAL -->
+        <!-- BLOQUE IZQUIERDO 2: SEGMENTACIÓN GLOBAL (APOLLO -> SHA256 -> LINKEDIN) -->
         <section class="glass-card-dash">
-          <h3 class="section-title mint-txt">Segmentación Global (ADMIN)</h3>
+          <h3 class="section-title mint-txt">Segmentación Apollo + LinkedIn (ADMIN)</h3>
           <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 8px;">
             <div class="form-row-2">
-              <input type="text" id="admin-paises" placeholder="Países (ej: US, MX, CO)" />
-              <input type="text" id="admin-nicho" placeholder="Nicho Objetivo" />
+              <input type="text" id="admin-paises" placeholder="Países ISO (ej: US, BR)" value="US, BR" />
+              <input type="text" id="admin-nicho" placeholder="Nicho (ej: SaaS B2B)" />
             </div>
             <div class="form-row-2">
-              <input type="number" id="admin-value" placeholder="Ticket Target (USD)" />
+              <input type="number" id="admin-value" placeholder="Ticket Target (USD)" value="1500" />
               <div class="form-row-2">
                 <input type="number" id="admin-edad-min" placeholder="Min" value="22" />
                 <input type="number" id="admin-edad-max" placeholder="Max" value="55" />
               </div>
             </div>
+            <div class="form-row-2">
+              <input type="number" id="admin-min-revenue" placeholder="Facturación Min USD" value="1000000" />
+              <input type="number" id="admin-max-revenue" placeholder="Facturación Max USD" value="10000000" />
+            </div>
+            <div>
+              <label for="admin-max-leads" class="text-sub" style="font-size: 0.76rem; display: block; margin-bottom: 4px;">Máximo de Leads Apollo</label>
+              <input type="number" id="admin-max-leads" placeholder="1000" value="1000" min="50" />
+            </div>
             <button type="button" id="btn-inject-database" class="btn-pf-action btn-fuchsia-solid" style="margin-top: 4px;">
-              Inyectar Segmentación Admin
+              Extraer Apollo e Inyectar LinkedIn V4
             </button>
           </div>
         </section>
@@ -242,7 +260,7 @@
     </div>
 
     <footer class="dash-footer text-center" style="opacity: 0.65; font-size: 0.78rem; margin-top: 8px;">
-      <p>© SODIE Admin v4. 2026</p>
+      <p>© SODIE Admin v4. 2027</p>
     </footer>
   </main>
 
