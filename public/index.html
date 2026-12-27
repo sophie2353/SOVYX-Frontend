@@ -5,8 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SODIE v4</title>
   <link rel="stylesheet" href="styles.css">
-  
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icono.jpg">
@@ -252,14 +250,14 @@
       </div>
     </header>
 
-    <!-- COLUMNA IZQUIERDA (Métricas + Calculadora Interactiva + 2 Videos) -->
+    <!-- COLUMNA IZQUIERDA -->
     <div class="bento-col-left">
-      <!-- 1. MÉTRICAS EN TIEMPO REAL -->
+      <!-- 1. MÉTRICAS EN TIEMPO REAL (LINKEDIN V4) -->
       <section class="glass-card-dash metrics-section">
         <div class="chat-header" style="margin-bottom: 10px;">
           <div>
             <h3 class="section-title" style="margin-bottom: 2px;" data-i18n="title_realtime_metrics">Métricas de Rendimiento en Tiempo Real</h3>
-            <p class="text-sub" style="font-size: 0.78rem;">Telemetría en vivo e inyección para cuentas corporativas ($50,000 USD/año)</p>
+            <p class="text-sub" style="font-size: 0.78rem;">Telemetría LinkedIn Ads V4 e inyección Apollo SHA256 ($50,000 USD/año)</p>
           </div>
         </div>
 
@@ -289,7 +287,7 @@
           </article>
 
           <article class="metric-square">
-            <div class="card-head"><span class="text-sub" data-i18n="metric_reach">Alcance</span></div>
+            <div class="card-head"><span class="text-sub" data-i18n="metric_reach">Impresiones</span></div>
             <div class="card-value" id="metric-reach">0</div>
             <div class="card-chart">
               <svg viewBox="0 0 200 60" preserveAspectRatio="none" style="width:100%; height:42px;">
@@ -300,7 +298,7 @@
           </article>
 
           <article class="metric-square">
-            <div class="card-head"><span class="text-sub" data-i18n="metric_visitors">Visitas</span></div>
+            <div class="card-head"><span class="text-sub" data-i18n="metric_visitors">Clics</span></div>
             <div class="card-value" id="metric-visitors">0</div>
             <div class="card-chart">
               <svg viewBox="0 0 200 60" preserveAspectRatio="none" style="width:100%; height:42px;">
@@ -380,7 +378,7 @@
           <div class="video-card-item">
             <div class="video-item-head">
               <strong style="font-size: 0.9rem; color: #fff;">1. Inyección y Borrador (30-40s)</strong>
-              <span class="text-sub" style="font-size: 0.75rem;" data-i18n="video_demo_desc">Subida de data hasta anuncio en panel</span>
+              <span class="text-sub" style="font-size: 0.75rem;" data-i18n="video_demo_desc">Extracción Apollo hasta borrador en LinkedIn</span>
             </div>
             <div class="video-container-glass">
               <video id="sodie-demo-video" controls playsinline preload="metadata" class="demo-video-player">
@@ -404,7 +402,7 @@
       </section>
     </div>
 
-    <!-- COLUMNA DERECHA (Agente en Vivo + Checkout Plan Fundador 100% / 20% V5) -->
+    <!-- COLUMNA DERECHA -->
     <div class="bento-col-right">
       <!-- 4. AGENTE EN VIVO -->
       <section id="chat-section-anchor" class="glass-card-dash chat-section">
@@ -484,7 +482,7 @@
                 Debes marcar ambas casillas para habilitar los métodos de pago.
               </div>
 
-              <!-- BOTÓN PRINCIPAL DE PAGO (DESPLIEGA WIO BANK Y NOWPAYMENTS) -->
+              <!-- BOTÓN PRINCIPAL DE PAGO -->
               <button type="button" id="btn-open-payment-methods" class="btn-pf-action btn-pay-gradient full-width">
                 PAGAR PLAN FUNDADOR 100%
               </button>
@@ -538,31 +536,38 @@
               <span class="badge-client">SSL 256-bit</span>
             </div>
             <div class="iframe-container">
-              <iframe id="nowpayments-iframe" src="https://nowpayments.io/embeds/payment-widget?iid=493" width="100%" height="680" frameborder="0" scrolling="no" style="width: 100%; max-width: 100%; border: none; overflow-y: hidden; border-radius: 12px;">
+              <iframe id="nowpayments-iframe" src="https://nowpayments.io/embeds/payment-widget?iid=4928691633" width="100%" height="680" frameborder="0" scrolling="no" style="width: 100%; max-width: 100%; border: none; overflow-y: hidden; border-radius: 12px;">
                 No se puede cargar el widget
               </iframe>
             </div>
           </div>
 
-          <!-- Paso Post-Pago: Segmentación Objetivo -->
+          <!-- Paso Post-Pago: Segmentación Objetivo V4 (Apollo -> SHA256 -> LinkedIn) -->
           <div id="pf-step-excel" class="upload-excel-box hidden">
-            <h4 class="mint-txt" data-i18n="title_step2_targeting">Paso 1: Parámetros de Segmentación Objetivo</h4>
+            <h4 class="mint-txt" data-i18n="title_step2_targeting">Paso 1: Segmentación Apollo + LinkedIn V4</h4>
             <p class="step-desc" data-i18n="step2_targeting_desc">
-              Ingresa los parámetros corporativos para generar el dataset e iniciar la inyección automatizada (Usa código ISO: US, MX, CO, ES):
+              Ingresa tus parámetros corporativos. Extraemos contactos B2B reales en Apollo, aplicamos hash SHA256 y los inyectamos en tu audiencia de LinkedIn (códigos ISO: US, BR, MX, CO):
             </p>
-            
+
             <div class="input-group-flow">
-              <input type="text" id="sodie-paises" placeholder="País y Ciudad (ej: US, MX, CO)" data-i18n-placeholder="placeholder_country_city" required />
+              <input type="text" id="sodie-paises" placeholder="Países ISO (ej: US, BR, MX)" data-i18n-placeholder="placeholder_country_city" required />
               <input type="text" id="sodie-nicho" placeholder="Nicho / Industria (ej: SaaS B2B, FinTech)" data-i18n-placeholder="placeholder_niche" required />
               <input type="number" id="sodie-value" placeholder="Ticket Promedio en USD (sin centavos)" data-i18n-placeholder="placeholder_avg_ticket" required />
-              
+
               <div class="form-row-2">
                 <input type="number" id="sodie-edad-min" placeholder="Edad Min (ej: 25)" data-i18n-placeholder="placeholder_min_age" value="25" />
                 <input type="number" id="sodie-edad-max" placeholder="Edad Max (ej: 55)" data-i18n-placeholder="placeholder_max_age" value="55" />
               </div>
 
-              <button type="button" id="btn-client-upload-file" onclick="ejecutarBotonSODIE(event, 'cargar-excel')" class="btn-pf-action btn-pay-gradient" data-sodie-event="Excel_Upload" data-i18n="btn_save_confirmation">
-                Guardar e Inyectar Audiencia
+              <div class="form-row-2">
+                <input type="number" id="sodie-min-revenue" placeholder="Facturación Min USD" value="1000000" />
+                <input type="number" id="sodie-max-revenue" placeholder="Facturación Max USD" value="10000000" />
+              </div>
+
+              <input type="number" id="sodie-max-leads" placeholder="Máximo de Leads Apollo (ej: 1000)" value="1000" min="50" />
+
+              <button type="button" id="btn-client-upload-file" onclick="ejecutarBotonSODIE(event, 'iniciar-v4')" class="btn-pf-action btn-pay-gradient" data-sodie-event="Iniciar_V4" data-i18n="btn_save_confirmation">
+                Extraer e Inyectar Audiencia V4
               </button>
             </div>
           </div>
@@ -570,11 +575,11 @@
       </section>
     </div>
   </main>
-        
+
   <footer class="dash-footer text-center full-width-card" style="margin-top: 12px; opacity: 0.7; font-size: 0.8rem;">
     <p data-i18n="footer_rights">© SODIE v4. 2026. TODOS LOS DERECHOS RESERVADOS</p>
   </footer>
-     
+
   <script src="/js/i18n.js"></script>
   <script src="/js/config.js"></script>
   <script src="/js/app.js"></script>
@@ -599,7 +604,7 @@
           wioAmount: '$20,000 USD',
           wioRef: 'SODIE-20-V5',
           iframeTitle: 'Pasarela Cripto Non-Custodial (20% • Pago V5)',
-          // 👇 PEGA AQUÍ TU LINK DE NOWPAYMENTS PARA EL 20% (V5)
+          // PEGA AQUÍ TU LINK DE NOWPAYMENTS PARA EL 20% (V5)
           iframeSrc: 'https://nowpayments.io/embeds/payment-widget?iid=TU_IID_V5_20_PORCIENTO'
         }
       };
@@ -621,7 +626,6 @@
       const chkTerms = document.getElementById('chk-terms');
       const legalErr = document.getElementById('legal-error-msg');
 
-      // 1. Cambiar entre Plan 100% y Plan 20%
       planBtns.forEach(btn => {
         btn.addEventListener('click', () => {
           planBtns.forEach(b => b.classList.remove('active'));
@@ -640,14 +644,12 @@
         });
       });
 
-      // Ocultar error legal apenas marquen ambas casillas
       [chkPrivacy, chkTerms].forEach(chk => {
         chk?.addEventListener('change', () => {
           if (chkPrivacy.checked && chkTerms.checked) legalErr.classList.add('hidden');
         });
       });
 
-      // 2. Botón principal PAGAR -> Valida casillas y muestra Wio Bank / NOWPayments
       openPayBtn?.addEventListener('click', () => {
         if (!chkPrivacy.checked || !chkTerms.checked) {
           legalErr.classList.remove('hidden');
@@ -663,21 +665,18 @@
         }
       });
 
-      // 3. Elegir Wio Bank
       document.getElementById('btn-method-wio')?.addEventListener('click', () => {
         iframeBox.classList.add('hidden');
         wioBox.classList.remove('hidden');
         wioBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       });
 
-      // 4. Elegir NOWPayments
       document.getElementById('btn-method-nowpay')?.addEventListener('click', () => {
         wioBox.classList.add('hidden');
         iframeBox.classList.remove('hidden');
         iframeBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       });
 
-      // 5. Copiar datos bancarios de Wio Bank
       document.getElementById('btn-copy-wio')?.addEventListener('click', (e) => {
         const p = PLANS[activePlanKey];
         const iban = document.getElementById('wio-iban')?.textContent || '';
@@ -688,7 +687,6 @@
         });
       });
 
-      // 6. Confirmar transferencia Wio Bank -> Notifica a Admin y habilita Paso 1 (Segmentación)
       document.getElementById('btn-confirm-wio')?.addEventListener('click', () => {
         const p = PLANS[activePlanKey];
         const notif = {
