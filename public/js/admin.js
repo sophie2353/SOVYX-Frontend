@@ -1,6 +1,6 @@
 /**
  * SODIE v4 - Admin Panel Engine (js/admin.js)
- * Autenticación 100% Biométrica + Bypass global + Control de Cupos y Push
+ * Autenticación Biométrica + Bypass global + Borrador Apollo/LinkedIn V4 + Control de Cupos y Push
  */
 
 function getBaseUrl() {
@@ -97,7 +97,7 @@ function sodieCerrarSesionAdmin() {
 }
 
 /* ==========================================================================
-   2. LISTENERS DE BOTONES, CUPOS Y PRUEBA PUSH 5S
+   2. LISTENERS DE BOTONES, CUPOS Y PRUEBA PUSH REAL
    ========================================================================== */
 function setupAdminEventListeners() {
   document.getElementById('btn-admin-logout')?.addEventListener('click', sodieCerrarSesionAdmin);
@@ -120,15 +120,22 @@ function setupAdminEventListeners() {
     sodieCerrarListaEspera();
   });
 
-  // Botón de Prueba Push Real (5 segundos)
+  // Prueba Push real usando la ruta existente en pushRoutes.js (/api/webhook-client/timer/push-72h)
   document.getElementById('btn-adm-test-push')?.addEventListener('click', async () => {
     const status = document.getElementById('adm-support-status');
-    if (status) status.textContent = '⏳ Bloquea la pantalla: el Push llega en 5 segundos...';
+    if (status) status.textContent = '⏳ Disparando notificación Push a ADMIN...';
     try {
-      const res = await fetch(`${getBaseUrl()}/api/push/test-admin`, { method: 'POST' });
+      const res = await fetch(`${getBaseUrl()}/api/webhook-client/timer/push-72h`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clientId: 'ADMIN', timerId: `TEST_${Date.now()}` })
+      });
       const data = await res.json();
-      if (!data.ok && status) {
-        status.textContent = '❌ Primero toca "1. Activar Notificaciones Push".';
+      if (res.ok && data.success && data.sent) {
+        if (status) status.textContent = '✅ Push enviado correctamente a push_ADMIN.';
+        showAdminToast('Push V4 Enviado', 'Revisa la notificación en tu dispositivo.');
+      } else if (status) {
+        status.textContent = '❌ Primero activa las notificaciones Push para ADMIN.';
       }
     } catch {
       if (status) status.textContent = '❌ Error conectando con el servidor Push.';
@@ -145,8 +152,16 @@ function setupAdminEventListeners() {
     });
   });
 
-  document.getElementById('btn-sync-slots')?.addEventListener('click', () => {
-    showAdminToast('Cupos Sincronizados', 'Disponibilidad actualizada con la vista principal.');
+  // Sincronización real contra GET /api/clientes/disponibles
+  document.getElementById('btn-sync-slots')?.addEventListener('click', async () => {
+    try {
+      const res = await fetch(`${getBaseUrl()}/api/clientes/disponibles`);
+      const data = await res.json();
+      if (!res.ok) throw new Error();
+      showAdminToast('Cupos Sincronizados', `${data.disponibles} disponibles de ${data.totalSlots}.`);
+    } catch {
+      showAdminToast('Error', 'No se pudo consultar /api/clientes/disponibles.');
+    }
   });
 }
 
@@ -215,16 +230,18 @@ async function sodieReiniciarCronometro() {
 }
 
 /* ==========================================================================
-   4. ACCIONES BACKEND: CAMPAÑAS, SEGMENTACIÓN Y LISTA V4
+   4. ACCIONES BACKEND V4: APOLLO + LINKEDIN ADS + WAITLIST
    ========================================================================== */
 async function sodieConfirmarActivacion() {
   const btn = document.getElementById('btn-trigger-active-campaign');
   const textSpan = document.getElementById('btn-trigger-text');
   const timerSpan = document.getElementById('btn-trigger-timer');
+  const maxLeads = parseInt(document.getElementById('admin-max-leads')?.value || '1000', 10);
+  const dailyBudgetAmount = parseFloat(document.getElementById('admin-daily-budget')?.value || '50');
   let timerInterval;
 
   if (btn) btn.disabled = true;
-  if (textSpan) textSpan.textContent = 'Inyectando borrador con Token Maestro... ⏳';
+  if (textSpan) textSpan.textContent = 'Extrayendo Apollo y creando borrador LinkedIn V4... ⏳';
   if (timerSpan) {
     timerSpan.classList.remove('hidden');
     const startTime = Date.now();
@@ -238,28 +255,38 @@ async function sodieConfirmarActivacion() {
   }
 
   try {
-    const res = await fetch(`${getBaseUrl()}/api/v1/facebook/crear-borrador`, {
+    const res = await fetch(`${getBaseUrl()}/api/v1/linkedin/borrador/v4`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ clientId: 'ADMIN', triggeredBy: 'ADMIN', timestamp: Date.now() })
+      body: JSON.stringify({
+        clientId: 'ADMIN',
+        maxLeads,
+        dailyBudgetAmount,
+        triggeredBy: 'ADMIN',
+        timestamp: Date.now()
+      })
     });
     const data = await res.json();
     clearInterval(timerInterval);
 
-    if (data.success) {
-      showAdminToast('Éxito Meta Ads', 'Borrador inyectado con Token Maestro.');
-      if (textSpan) textSpan.textContent = '✓ Listo. Tiempo total: ';
-      if (data.redirectUrl) setTimeout(() => { window.location.href = data.redirectUrl; }, 1500);
+    if (res.ok && data.success) {
+      const sent = data.data?.validEmailsSent || 0;
+      const campId = data.data?.campaignId || '';
+      if (campId) localStorage.setItem('sodie_admin_last_campaign_id', campId);
+
+      showAdminToast('Éxito LinkedIn V4', `Borrador creado (${sent} emails SHA256). Estado: BUILDING.`);
+      if (textSpan) textSpan.textContent = `✓ Borrador V4 listo (${sent} emails) • `;
+      if (btn) btn.disabled = false;
     } else {
-      showAdminToast('Error Meta Ads', data.error || 'Error en servidor');
-      if (textSpan) textSpan.textContent = 'Activar Campaña Directa';
+      showAdminToast('Error LinkedIn V4', data.error || 'Error en servidor');
+      if (textSpan) textSpan.textContent = 'Crear Borrador LinkedIn V4';
       if (timerSpan) timerSpan.classList.add('hidden');
       if (btn) btn.disabled = false;
     }
   } catch {
     clearInterval(timerInterval);
-    showAdminToast('Error', 'No se pudo conectar con Meta Ads.');
-    if (textSpan) textSpan.textContent = 'Activar Campaña Directa';
+    showAdminToast('Error', 'No se pudo conectar con /api/v1/linkedin/borrador/v4.');
+    if (textSpan) textSpan.textContent = 'Crear Borrador LinkedIn V4';
     if (timerSpan) timerSpan.classList.add('hidden');
     if (btn) btn.disabled = false;
   }
@@ -267,28 +294,50 @@ async function sodieConfirmarActivacion() {
 
 async function sodieSubirSegmentacionAdmin(targetClientId = 'ADMIN') {
   const btn = document.getElementById('btn-inject-database');
-  const paises = document.getElementById('admin-paises')?.value || 'MX, CO, AR';
-  const nicho = document.getElementById('admin-nicho')?.value || 'infoproductos';
+  const paises = document.getElementById('admin-paises')?.value || 'US, BR';
+  const nicho = document.getElementById('admin-nicho')?.value || 'SaaS B2B';
   const value = document.getElementById('admin-value')?.value || '1500';
-  const edadMin = document.getElementById('admin-edad-min')?.value || '18';
-  const edadMax = document.getElementById('admin-edad-max')?.value || '65';
+  const edadMin = document.getElementById('admin-edad-min')?.value || '22';
+  const edadMax = document.getElementById('admin-edad-max')?.value || '55';
+  const minRevenue = parseFloat(document.getElementById('admin-min-revenue')?.value || '1000000');
+  const maxRevenue = parseFloat(document.getElementById('admin-max-revenue')?.value || '10000000');
+  const maxLeads = parseInt(document.getElementById('admin-max-leads')?.value || '1000', 10);
 
-  if (btn) btn.textContent = 'Procesando 200 Registros Admin...';
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Extrayendo Apollo e inyectando LinkedIn...';
+  }
+
   try {
     const res = await fetch(`${getBaseUrl()}/api/v1/segmentacion/procesar`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        clientId: targetClientId, paises, nicho,
-        value: parseFloat(value), edadMin: parseInt(edadMin), edadMax: parseInt(edadMax)
+        clientId: targetClientId,
+        paises,
+        nicho,
+        value: parseFloat(value),
+        edadMin: parseInt(edadMin, 10),
+        edadMax: parseInt(edadMax, 10),
+        minRevenue,
+        maxRevenue,
+        maxLeads
       })
     });
     const data = await res.json();
-    if (!res.ok || !data.success) throw new Error(data.error || 'Fallo al procesar segmentación');
-    if (btn) btn.textContent = '✓ Base de Datos ADMIN Inyectada';
-    showAdminToast('Éxito Admin', `Segmentación procesada para ${targetClientId}.`);
+    if (!res.ok || !data.success) throw new Error(data.error || 'Fallo al procesar segmentación V4');
+
+    const total = data.totalRegistros || 0;
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = `✓ ${total} emails en LinkedIn (BUILDING)`;
+    }
+    showAdminToast('Éxito Apollo + LinkedIn', `${total} correos reales inyectados para ${targetClientId} (24–48h).`);
   } catch (err) {
-    if (btn) btn.textContent = 'Error al Cargar';
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Reintentar Inyección V4';
+    }
     showAdminToast('Error', err.message);
   }
 }
@@ -297,14 +346,18 @@ async function sodieCerrarListaEspera() {
   const btn = document.getElementById('btn-trigger-v4-14days');
   if (btn) btn.textContent = 'Procesando...';
   try {
-    await fetch(`${getBaseUrl()}/api/v1/waitlist/close`, {
+    const res = await fetch(`${getBaseUrl()}/api/v1/waitlist/close`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ closed: true, triggerV4Timer: true, v4TimerDays: 14, timestamp: Date.now() })
     });
-  } catch {}
-  showAdminToast('V4 Activado', 'Lista cerrada y temporizador de 14 días en marcha.');
-  if (btn) btn.textContent = '✓ V4 Disparado (14 Días)';
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    showAdminToast('V4 Activado', 'Lista cerrada y temporizador de 14 días en marcha.');
+    if (btn) btn.textContent = '✓ V4 Disparado (14 Días)';
+  } catch (err) {
+    showAdminToast('Error Waitlist', `No se pudo confirmar cierre (${err.message}).`);
+    if (btn) btn.textContent = 'Reintentar Cierre V4';
+  }
 }
 
 /* ==========================================================================
