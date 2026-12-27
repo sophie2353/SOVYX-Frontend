@@ -1,6 +1,6 @@
 /**
  * SODIE v4 - Core Application Script (js/app.js)
- * Limpio: Splash, Métricas en Vivo + Auto-Slider, Dual Video, Pasarela 100%/20% y Bypass ADMIN.
+ * Splash, Métricas LinkedIn V4 en Vivo + SSE + Auto-Slider, Dual Video, Pasarela 100%/20% y Bypass ADMIN.
  */
 
 function getBaseUrl() {
@@ -13,7 +13,6 @@ function getBaseUrl() {
 window.CLIENT_STATE = {
   clientId: localStorage.getItem('sodie_active_client_id') || 'CLIENT-#01',
   isAdmin: false,
-  excelUploaded: false,
   connected: false,
   status: 'PENDING'
 };
@@ -23,7 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initSplashGauges();
   checkAvailableSlots();
   initSSEMetrics();
-  initFacebookMetrics();
+  initLinkedInMetrics();
   initTimer30d();
   initPaymentFlowEvents();
   initVideoAndConfirm();
@@ -137,7 +136,7 @@ function initSplashGauges() {
 }
 
 /* ==========================================================================
-   3. CUPOS DISPONIBLES & SSE
+   3. CUPOS DISPONIBLES & SSE V4
    ========================================================================== */
 async function checkAvailableSlots() {
   let slots = 2;
@@ -181,6 +180,7 @@ function initSSEMetrics() {
       try {
         const data = JSON.parse(event.data);
         if (data.disponibles !== undefined) actualizarInterfazCupos(data.disponibles);
+        if (data.type === 'AUDIENCE_READY') initLinkedInMetrics();
       } catch {}
     };
     eventSource.onerror = () => eventSource.close();
@@ -188,9 +188,10 @@ function initSSEMetrics() {
 }
 
 /* ==========================================================================
-   4. MÉTRICAS META ADS EN INDEX
+   4. MÉTRICAS LINKEDIN ADS V4 EN INDEX
+   Usa las 2 rutas reales de linkedlnRoutes.js: /cliente/ADMIN + /metricas/:campaignId
    ========================================================================== */
-async function initFacebookMetrics() {
+async function initLinkedInMetrics() {
   const els = {
     elSpend: document.getElementById('metric-spend'),
     elReach: document.getElementById('metric-reach'),
@@ -209,20 +210,28 @@ async function initFacebookMetrics() {
   };
 
   try {
-    const res = await fetch(`${getBaseUrl()}/api/facebook/metrics?clientId=ADMIN`);
-    if (!res.ok) throw new Error();
-    const data = await res.json();
+    const listRes = await fetch(`${getBaseUrl()}/api/v1/linkedin/cliente/ADMIN`);
+    if (!listRes.ok) throw new Error();
+    const listData = await listRes.json();
 
-    if (data && data.hasActiveCampaign) {
-      if (els.elSpend) els.elSpend.textContent = `$${data.spend || 0}`;
-      if (els.elReach) els.elReach.textContent = (data.reach || 0).toLocaleString('en-US');
-      if (els.elVisitors) els.elVisitors.textContent = data.visitors || 0;
-      if (els.elActivos) els.elActivos.textContent = data.activos || 0;
-      if (els.elPayClicks) els.elPayClicks.textContent = data.payClicks || 0;
-      animateDashboardMetrics();
-    } else {
-      setZero();
-    }
+    const campanas = Array.isArray(listData.campanas) ? listData.campanas : [];
+    if (campanas.length === 0) return setZero();
+
+    const latest = campanas[0];
+    const activeCount = campanas.filter((c) => c.campaignStatus === 'ACTIVE').length;
+
+    const metricsRes = await fetch(`${getBaseUrl()}/api/v1/linkedin/metricas/${encodeURIComponent(latest.campaignId)}`);
+    if (!metricsRes.ok) throw new Error();
+    const metrics = await metricsRes.json();
+
+    const cost = Number(metrics.costInUsd || 0);
+    if (els.elSpend) els.elSpend.textContent = `$${cost.toLocaleString('en-US', { maximumFractionDigits: cost % 1 === 0 ? 0 : 2 })}`;
+    if (els.elReach) els.elReach.textContent = Number(metrics.impressions || 0).toLocaleString('en-US');
+    if (els.elVisitors) els.elVisitors.textContent = Number(metrics.clicks || 0).toLocaleString('en-US');
+    if (els.elActivos) els.elActivos.textContent = String(activeCount);
+    if (els.elPayClicks) els.elPayClicks.textContent = '0';
+
+    animateDashboardMetrics();
   } catch {
     setZero();
   }
@@ -340,44 +349,55 @@ function initCookiesBanner() {
 }
 
 /* ==========================================================================
-   7. ORQUESTADOR DE SEGMENTACIÓN POST-PAGO
+   7. ORQUESTADOR DE SEGMENTACIÓN V4 (APOLLO -> SHA256 -> LINKEDIN)
+   Acepta 'iniciar-v4' y 'cargar-excel' mientras actualizamos los HTML.
    ========================================================================== */
 window.ejecutarBotonSODIE = async function(event, accion) {
   if (event) { event.preventDefault(); event.stopPropagation(); }
-  if (accion !== 'cargar-excel') return;
+  if (accion !== 'cargar-excel' && accion !== 'iniciar-v4') return;
 
   const btn = document.getElementById('btn-client-upload-file');
-  const paises = document.getElementById('sodie-paises')?.value || 'MX, CO';
+  const paises = document.getElementById('sodie-paises')?.value || 'US, BR';
   const nicho = document.getElementById('sodie-nicho')?.value || 'SaaS B2B';
   const value = document.getElementById('sodie-value')?.value || '1000';
   const edadMin = document.getElementById('sodie-edad-min')?.value || '22';
   const edadMax = document.getElementById('sodie-edad-max')?.value || '55';
+  const minRevenue = parseFloat(document.getElementById('sodie-min-revenue')?.value || '1000000');
+  const maxRevenue = parseFloat(document.getElementById('sodie-max-revenue')?.value || '10000000');
+  const maxLeads = parseInt(document.getElementById('sodie-max-leads')?.value || '1000', 10);
   const clientId = isAdminAuthenticated() ? 'ADMIN' : (window.CLIENT_STATE?.clientId || 'CLIENT-#01');
 
-  if (btn) { btn.disabled = true; btn.textContent = 'Generando Segmentación (72h)...'; }
+  if (btn) { btn.disabled = true; btn.textContent = 'Extrayendo Apollo y enviando a LinkedIn...'; }
 
   try {
     const response = await fetch(`${getBaseUrl()}/api/v1/segmentacion/procesar`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        clientId, paises, nicho,
-        value: parseFloat(value), edadMin: parseInt(edadMin), edadMax: parseInt(edadMax)
+        clientId,
+        paises,
+        nicho,
+        value: parseFloat(value),
+        edadMin: parseInt(edadMin, 10),
+        edadMax: parseInt(edadMax, 10),
+        minRevenue,
+        maxRevenue,
+        maxLeads
       })
     });
     const data = await response.json();
-    if (!response.ok || !data.success) throw new Error(data.error || 'Error al procesar segmentación.');
+    if (!response.ok || !data.success) throw new Error(data.error || 'Error al procesar segmentación V4.');
 
-    if (btn) btn.textContent = '✓ Segmentación Activa (72h)';
-    showToast('Segmentación Procesada', `Dataset enviado para ${clientId}.`);
+    if (btn) btn.textContent = '✓ Audiencia en LinkedIn (BUILDING 24–48h)';
+    showToast('Audiencia V4 Creada', `${data.totalRegistros || 0} correos enviados para ${clientId}.`);
 
     setTimeout(() => {
       const targetRole = clientId === 'ADMIN' ? '&admin=true&clientId=ADMIN' : `&clientId=${encodeURIComponent(clientId)}`;
-      window.location.href = `confirmacion.html?step=excel_and_fb${targetRole}`;
+      window.location.href = `confirmacion.html?step=audiencia_v4${targetRole}`;
     }, 900);
   } catch (err) {
-    showToast('Error', err.message || 'Fallo al enviar segmentación.', true);
-    if (btn) { btn.disabled = false; btn.textContent = 'Guardar e Inyectar Audiencia'; }
+    showToast('Error', err.message || 'Fallo al enviar segmentación V4.', true);
+    if (btn) { btn.disabled = false; btn.textContent = 'Extraer e Inyectar Audiencia V4'; }
   }
 };
 
@@ -432,7 +452,7 @@ function animateValue(element, targetNumber, options = {}) {
 
 function animateDashboardMetrics() {
   document.querySelectorAll('.metrics-slider .metric-square .card-value').forEach((el) => {
-    const match = el.textContent.trim().match(/^(\$?)(\d+(?:[.,]\d+)?)$/);
+    const match = el.textContent.trim().match(/^(\$?)([\d,]+(?:\.\d+)?)$/);
     if (match) {
       const clean = parseFloat(match[2].replace(/,/g, ''));
       const dec = match[2].includes('.') ? match[2].split('.')[1].length : 0;
